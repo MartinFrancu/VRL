@@ -40,7 +40,7 @@ import { Seeker } from './app/render/seeker.js';
 import { endingMs, hitTally, reelFilename, reelLengthMs } from './app/render/reel.js';
 import { EventLog, issueUrl, reportText } from './app/report/report.js';
 
-const VERSION = '1.1.59';
+const VERSION = '1.1.60';
 
 const el = (id) => document.getElementById(id);
 
@@ -1432,11 +1432,15 @@ function offerFile(bytes, name, url, release) {
   const file = new File([bytes], name, { type });
   ready = { file, name, url, release };
 
-  const shareable = Boolean(navigator.canShare?.({ files: [file] }));
+  const turnedDown = shareRefused().includes(type);
+  if (turnedDown) trace('share skipped', `${type} turned down before`);
+  const shareable = !turnedDown && Boolean(navigator.canShare?.({ files: [file] }));
   el('saving-title').textContent = 'Saved';
   el('saving-text').textContent = shareable
     ? `${name} — tap Share to send it to your camera roll, a chat or a drive.`
-    : name;
+    : turnedDown
+      ? `${name} — this phone's share sheet turned this kind of file down before, so tap Download to save it.`
+      : name;
   el('saving-bar').firstElementChild.style.width = '100%';
   el('saving-share').hidden = !shareable;
   const download = el('saving-download');
@@ -1446,6 +1450,32 @@ function offerFile(bytes, name, url, release) {
     download.download = name;
   }
   el('saving-stop').textContent = 'Done';
+}
+
+/**
+ * The kinds of file this phone's share sheet has turned down — Android says
+ * "Permission denied" to the raw zip every time — so they go straight to
+ * Download instead of being offered to a sheet that will only refuse again.
+ */
+const SHARE_REFUSED_KEY = 'vrl.shareRefused';
+
+function shareRefused() {
+  try {
+    const kept = JSON.parse(localStorage.getItem(SHARE_REFUSED_KEY) ?? '[]');
+    return Array.isArray(kept) ? kept : [];
+  } catch {
+    return [];
+  }
+}
+
+function rememberShareRefused(type) {
+  const kept = shareRefused();
+  if (kept.includes(type)) return;
+  try {
+    localStorage.setItem(SHARE_REFUSED_KEY, JSON.stringify([...kept, type]));
+  } catch {
+    // Not remembered: it is only asked once more next time.
+  }
 }
 
 /** Runs inside the tap on Share, which is what lets the phone open the sheet. */
@@ -1460,6 +1490,7 @@ async function shareReady() {
     // Share stays where it is for another go.
     if (error?.name === 'AbortError') return trace('share sheet closed');
     trace('share refused', `${error?.name}: ${error?.message}`);
+    rememberShareRefused(ready.file.type);
     // Turned down for any other reason, it can still be saved: Download, in
     // place of the Share that did not work.
     el('saving-text').textContent = `The share sheet would not take it (${error?.message ?? String(error)}) — tap Download to save it instead.`;

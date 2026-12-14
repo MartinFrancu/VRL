@@ -88,7 +88,9 @@ carries on the same bout, and **Discard** throws it away, asking first. Once a
 video has been handed over, the panel says **✓ Saved** (after a share) or
 **✓ Download started** (after Download — look in Downloads, or the phone's
 download notification, for the file) and offers **New bout**
-(no asking — it has just been saved) or **Back to the bout**. The line under
+(no asking — it has just been saved) or **Back to the bout**. A kind of file the phone's share sheet has
+turned down once (Android does that to the raw zip) is offered for
+**Download** straight away from then on. The line under
 the list says how much footage the bout is holding in memory, since nothing is
 written to storage yet.
 

@@ -8,6 +8,14 @@ One entry per chunk, newest first, marked with the chunk's own letter:
 
 See `.claude/skills/chunks/SKILL.md` for the agreement these letters come from.
 
+## 1.1.60
+
+- **B** — On Android the share sheet turns the raw zip down every time, with
+  "Permission denied", yet Share was offered for it on every save. Once a kind
+  of file has been turned down, the phone remembers it, and offers Download
+  straight away for it after that, saying why. Videos are still offered to the
+  share sheet. The problem report notes when Share was skipped.
+
 ## 1.1.59
 
 - **B** — After Download the panel said "✓ Saved", though all it knew was that

@@ -1538,6 +1538,47 @@ describe('handing a saved video to a phone', () => {
     expect(await app.page.locator('#saving-text').textContent()).toMatch(/Download/);
   });
 
+  /**
+   * Android turns the raw zip down every time, with "Permission denied". Once
+   * it has, the phone is not asked again: Download straight away, saying why.
+   */
+  test('offers Download straight away for a kind of file the share sheet turned down before', async ({
+    onTestFinished,
+  }) => {
+    const app = await openApp(browser, { url: server.url, shareSheet: 'refusing' });
+    onTestFinished(() => app.close());
+    await filmBout(app, 1);
+    await app.openSummary();
+    await app.page.locator('#export-raw').click();
+    await app.page.locator('#saving-share').click();
+    await app.page.waitForFunction(() => !document.getElementById('saving-download').hidden);
+    await app.page.locator('#saving-stop').click();
+
+    await app.page.locator('#export-raw').click();
+    await app.page.waitForFunction(() => document.getElementById('saving-title').textContent === 'Saved');
+
+    expect(await app.page.locator('#saving-share').isVisible()).toBe(false);
+    expect(await app.page.locator('#saving-download').isVisible()).toBe(true);
+    expect(await app.savingText()).toMatch(/turned .* down before/);
+  });
+
+  /** Only that kind: a video is still offered to the share sheet. */
+  test('still offers Share for a video after a zip was turned down', async ({ onTestFinished }) => {
+    const app = await openApp(browser, { url: server.url, shareSheet: 'refusing' });
+    onTestFinished(() => app.close());
+    await app.page.evaluate(() => localStorage.setItem('vrl.shareRefused', JSON.stringify(['application/zip'])));
+    await filmBout(app, 1);
+    await app.openSummary();
+    await app.tickAll();
+
+    await app.page.locator('#export-save').click();
+    await app.page.waitForFunction(() => document.getElementById('saving-title').textContent === 'Saved', undefined, {
+      timeout: 60_000,
+    });
+
+    expect(await app.page.locator('#saving-share').isVisible()).toBe(true);
+  });
+
   /** Only once the share sheet is done with it — and then what comes next. */
   test('says it was saved once the share sheet is done, offering a new bout', async ({ onTestFinished }) => {
     const app = await savedOnAPhone(onTestFinished);
