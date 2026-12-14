@@ -40,7 +40,7 @@ import { Seeker } from './app/render/seeker.js';
 import { endingMs, hitTally, reelFilename, reelLengthMs } from './app/render/reel.js';
 import { EventLog, issueUrl, reportText } from './app/report/report.js';
 
-const VERSION = '1.1.56';
+const VERSION = '1.1.57';
 
 const el = (id) => document.getElementById(id);
 
@@ -57,6 +57,9 @@ function trace(what, detail) {
 // worth knowing when something went wrong.
 window.addEventListener('error', (event) => trace('error', event.message || String(event.error)));
 window.addEventListener('unhandledrejection', (event) => trace('error', event.reason?.message ?? String(event.reason)));
+// A phone's share sheet, download prompt or file picker takes the app to the
+// background for a moment: when it did, and came back, says they appeared.
+document.addEventListener('visibilitychange', () => trace(document.hidden ? 'app hidden' : 'app shown'));
 const preview = el('preview');
 const clip = el('clip');
 
@@ -1198,11 +1201,18 @@ function showSavingProgress(doneMs, totalMs) {
 let ready = null;
 
 /** Stop, Done or Close — whichever the panel is currently offering. */
+/**
+ * How long a saved file stays downloadable after its panel is closed. Given
+ * back at once, an Android download still reading it failed — the panel had
+ * been left while the phone's download manager was still at work.
+ */
+const KEEP_DOWNLOADS_MS = 5 * 60_000;
+
 function closeSaving() {
   saving?.abort();
   saving = null;
   if (ready) {
-    ready.release();
+    setTimeout(ready.release, KEEP_DOWNLOADS_MS);
     ready = null;
   }
   el('saving-share').hidden = true;
@@ -1731,7 +1741,7 @@ el('saving-new').addEventListener('click', newBoutAfterSaving);
 // The download is the browser's to do once the link is followed; the panel
 // changes a moment later, so as not to stand in the way of it.
 el('saving-download').addEventListener('click', () => {
-  trace('downloaded', ready?.name);
+  trace('download tapped', `${ready?.name}, ${((ready?.file.size ?? 0) / 1e6).toFixed(1)} MB`);
   setTimeout(showSaved, 0);
 });
 el('export-save').addEventListener('click', () => void saveReel());

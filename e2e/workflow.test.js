@@ -1493,6 +1493,36 @@ describe('handing a saved video to a phone', () => {
     expect(await app.savedShowing()).toBe(true);
   });
 
+  /**
+   * Android, with the raw files: its share sheet turned the zip down, Download
+   * was tapped — and the download failed. The link Download hands over was
+   * given back the moment the panel was left, while Android's download could
+   * still be reading it. It now stays good for minutes afterwards.
+   */
+  test('keeps the download good after the panel is left', async ({ onTestFinished }) => {
+    const app = await openApp(browser, { url: server.url, shareSheet: 'refusing' });
+    onTestFinished(() => app.close());
+    await filmBout(app, 1);
+    await app.openSummary();
+    await app.page.locator('#export-raw').click();
+    await app.page.locator('#saving-share').click();
+    await app.page.waitForFunction(() => !document.getElementById('saving-download').hidden);
+    const href = await app.page.locator('#saving-download').getAttribute('href');
+
+    await app.page.locator('#saving-download').click();
+    await app.page.locator('#saving-stop').click();
+    await app.page.waitForTimeout(500);
+
+    const stillThere = await app.page.evaluate(async (href) => {
+      try {
+        return (await (await fetch(href)).blob()).size;
+      } catch {
+        return 0;
+      }
+    }, href);
+    expect(stillThere).toBeGreaterThan(1000);
+  });
+
   /** A share sheet that will not take it is not the end: Download is offered in its place. */
   test('offers Download when the share sheet turns the video down', async ({ onTestFinished }) => {
     const app = await savedOnAPhone(onTestFinished, 'refusing');

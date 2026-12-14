@@ -8,6 +8,16 @@ One entry per chunk, newest first, marked with the chunk's own letter:
 
 See `.claude/skills/chunks/SKILL.md` for the agreement these letters come from.
 
+## 1.1.57
+
+- **B** — A download on Android could fail after Download was tapped (Save
+  raw, Android 10, the installed app). The link Download hands over was given
+  back the moment the panel was left — here twelve seconds later — while the
+  phone's download manager could still be reading it. It now stays good for
+  five minutes. The problem report also notes each download's size, and each
+  time the app goes to the background and comes back — which is how a share
+  sheet or a download shows itself.
+
 ## 1.1.56
 
 - **B** — A saved cut could start on black instead of its first picture (on
