@@ -359,7 +359,14 @@ export async function openApp(browser, { url, shareSheet = false }) {
      * one at a time — so a position just asked for can be a moment behind.
      */
     async positionMs() {
-      await page.waitForFunction(() => !document.getElementById('clip').seeking);
+      // Settled means not seeking now and not a moment later either: the
+      // player stops seeking just before it says so, and only then does the
+      // app send the seek it was holding back, so one look can land between.
+      const stillSeeking = () => read(() => document.getElementById('clip').seeking);
+      do {
+        await page.waitForFunction(() => !document.getElementById('clip').seeking);
+        await page.waitForTimeout(50);
+      } while (await stillSeeking());
       return read(() => document.getElementById('clip').currentTime * 1000);
     },
     durationMs: () => read(() => document.getElementById('clip').duration * 1000),

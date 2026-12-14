@@ -8,6 +8,13 @@ One entry per chunk, newest first, marked with the chunk's own letter:
 
 See `.claude/skills/chunks/SKILL.md` for the agreement these letters come from.
 
+## 1.1.58
+
+- **B** — A test that taps twice quickly in Step mode sometimes failed when
+  the machine was busy: it read the position in the instant between the
+  player finishing one seek and the app starting the next. The tests now wait
+  until the player has stayed still. The app itself was right all along.
+
 ## 1.1.57
 
 - **B** — A download on Android could fail after Download was tapped (Save
