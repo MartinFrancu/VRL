@@ -85,7 +85,9 @@ clock) beside them: to cut by hand in an editor, or keep — and to open again:
 back on the summary as it was saved (ticks, hits, title, window), to re-cut,
 annotate, save again, or carry on filming into. **BACK**
 carries on the same bout, and **Discard** throws it away, asking first. Once a
-video has been handed over, the panel says **✓ Saved** and offers **New bout**
+video has been handed over, the panel says **✓ Saved** (after a share) or
+**✓ Download started** (after Download — look in Downloads, or the phone's
+download notification, for the file) and offers **New bout**
 (no asking — it has just been saved) or **Back to the bout**. The line under
 the list says how much footage the bout is holding in memory, since nothing is
 written to storage yet.

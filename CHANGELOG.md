@@ -8,6 +8,14 @@ One entry per chunk, newest first, marked with the chunk's own letter:
 
 See `.claude/skills/chunks/SKILL.md` for the agreement these letters come from.
 
+## 1.1.59
+
+- **B** — After Download the panel said "✓ Saved", though all it knew was that
+  the download had begun — and on a phone it can still fail after that, as it
+  did on Android. It now says "✓ Download started", and that the file goes to
+  Downloads, with the phone's notification saying when it is there. After a
+  share it still says "✓ Saved".
+
 ## 1.1.58
 
 - **B** — A test that taps twice quickly in Step mode sometimes failed when

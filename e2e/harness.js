@@ -453,6 +453,7 @@ export async function openApp(browser, { url, shareSheet = false }) {
     saveOffered: () => read(() => !document.getElementById('save').disabled),
     savingShowing: () => read(() => !document.getElementById('saving').hidden),
     savingTitle: () => read(() => document.getElementById('saving-title').textContent),
+    savingText: () => read(() => document.getElementById('saving-text').textContent),
     /** Whether the panel is saying the video was saved. */
     savedShowing: () =>
       read(() => !document.getElementById('saving').hidden && document.getElementById('saving').classList.contains('saved')),

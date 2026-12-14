@@ -40,7 +40,7 @@ import { Seeker } from './app/render/seeker.js';
 import { endingMs, hitTally, reelFilename, reelLengthMs } from './app/render/reel.js';
 import { EventLog, issueUrl, reportText } from './app/report/report.js';
 
-const VERSION = '1.1.58';
+const VERSION = '1.1.59';
 
 const el = (id) => document.getElementById(id);
 
@@ -1233,11 +1233,16 @@ function closeSaving() {
  * asking, since it has just been saved; Back to the bout stays on the summary,
  * to save another cut of it or carry on filming.
  */
-function showSaved() {
+function showSaved(how = 'shared') {
   if (!ready) return;
   el('saving').classList.add('saved');
-  el('saving-title').textContent = '✓ Saved';
-  el('saving-text').textContent = `${ready.name} — start the next bout, or go back to this one.`;
+  // A share sheet says when it is done; a download only that it began, and on
+  // a phone it can still fail after the tap — so it says where to look.
+  el('saving-title').textContent = how === 'downloaded' ? '✓ Download started' : '✓ Saved';
+  el('saving-text').textContent =
+    how === 'downloaded'
+      ? `${ready.name} — it goes to Downloads; the phone's notification says when it is there. Start the next bout, or go back to this one.`
+      : `${ready.name} — start the next bout, or go back to this one.`;
   el('saving-share').hidden = true;
   el('saving-download').hidden = true;
   el('saving-new').hidden = false;
@@ -1742,7 +1747,7 @@ el('saving-new').addEventListener('click', newBoutAfterSaving);
 // changes a moment later, so as not to stand in the way of it.
 el('saving-download').addEventListener('click', () => {
   trace('download tapped', `${ready?.name}, ${((ready?.file.size ?? 0) / 1e6).toFixed(1)} MB`);
-  setTimeout(showSaved, 0);
+  setTimeout(() => showSaved('downloaded'), 0);
 });
 el('export-save').addEventListener('click', () => void saveReel());
 el('export-raw').addEventListener('click', () => void saveRaw());

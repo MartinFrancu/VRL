@@ -1154,8 +1154,11 @@ describe('saving the bout', () => {
     expect(darkest).toBeLessThan(brightest * 0.25);
   });
 
-  /** On a laptop there is no share sheet to say so; the download is the sign. */
-  test('says it was saved once the download is started', async ({ onTestFinished }) => {
+  /**
+   * A download is the browser's to finish, and on a phone it can still fail
+   * after the tap — so it says the download started, and where to look.
+   */
+  test('says the download started once it is, and where to find it', async ({ onTestFinished }) => {
     const app = await twoExchanges(onTestFinished);
     await app.page.locator('#export-save').click();
     await app.page.waitForFunction(() => !document.getElementById('saving-download').hidden, undefined, {
@@ -1168,7 +1171,8 @@ describe('saving the bout', () => {
     await coming;
 
     await app.page.waitForFunction(() => document.getElementById('saving').classList.contains('saved'));
-    expect(await app.savingTitle()).toBe('✓ Saved');
+    expect(await app.savingTitle()).toBe('✓ Download started');
+    expect(await app.savingText()).toMatch(/Downloads/);
   });
 
   test('leaves the summary as it was, and the bout still going', async ({ onTestFinished }) => {
