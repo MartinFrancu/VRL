@@ -182,16 +182,34 @@ describe('getting a bout filmed', () => {
     expect(Math.abs(start.y - camera.y)).toBeLessThan(2);
   });
 
-  /** Opening a saved bout sits with help, at the top: the same size, just before it. */
-  test('offers opening a saved bout beside help, the same size', async ({ onTestFinished }) => {
+  /**
+   * Opening a saved bout and help, across the top, the whole width between
+   * them: big enough to hit with a thumb, the two side by side.
+   */
+  test('offers opening a saved bout and help across the top, side by side', async ({ onTestFinished }) => {
     const app = await freshApp(onTestFinished);
 
     const open = await app.boxOf('open-saved');
     const help = await app.boxOf('help-open');
-    expect(open.left + open.width).toBeLessThanOrEqual(help.left);
+    const camera = await app.boxOf('camera');
+    expect(open.left - camera.left).toBeLessThan(20);
+    expect(camera.left + camera.width - (help.left + help.width)).toBeLessThan(20);
     expect(help.left - (open.left + open.width)).toBeLessThan(20);
+    expect(Math.abs(open.width - help.width)).toBeLessThan(1);
+    expect(open.height).toBeGreaterThanOrEqual(44);
     expect(Math.abs(open.height - help.height)).toBeLessThan(1);
     expect(Math.abs(open.y - help.y)).toBeLessThan(1);
+    expect(open.top - camera.top).toBeLessThan(20);
+  });
+
+  /** Out of the way at the bottom, under the hint, rather than among the buttons. */
+  test('shows the version at the bottom, under the hint', async ({ onTestFinished }) => {
+    const app = await freshApp(onTestFinished);
+
+    const version = await app.boxOf('version');
+    const note = await app.boxOf('live-note');
+    expect(version).not.toBeNull();
+    expect(version.top).toBeGreaterThanOrEqual(note.top + note.height - 1);
   });
 });
 

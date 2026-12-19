@@ -192,8 +192,33 @@
         border-radius: 8px;
         background: rgba(0, 0, 0, 0.4);
       }
-      /* So "am I running the one you just fixed?" is answerable without asking. */
-      .ver { font-size: 11px; color: var(--faded); font-family: ui-monospace, Menlo, monospace; }
+      /* The start screen's two: side by side across the top, the whole width
+         between them, big enough for a thumb. While filming they are gone. */
+      body[data-screen="idle"] .hud .grow { display: none; }
+      body[data-screen="idle"] .hud .icon {
+        flex: 1;
+        min-height: 52px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        font-size: 17px;
+        border-radius: 12px;
+        background: rgba(0, 0, 0, 0.55);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        text-shadow: none;
+      }
+      .hud .icon b { font-size: 19px; }
+      /* So "am I running the one you just fixed?" is answerable without asking:
+         at the bottom, out of the way of everything there is to press. */
+      .ver {
+        margin: 0;
+        padding: 0 12px 10px;
+        text-align: center;
+        font-size: 12px;
+        color: var(--faded);
+        font-family: ui-monospace, Menlo, monospace;
+      }
       /* Only in idle. While filming the whole picture is the mark button, and
          anything sitting on top of it is somewhere a mark can be lost. */
       body[data-screen="recording"] #help-open,
@@ -574,6 +599,8 @@
       @media (orientation: landscape) and (max-height: 600px) {
         #live { flex-direction: row; }
         #live-note { display: none; }
+        #live { position: relative; }
+        #version { position: absolute; right: 12px; bottom: 6px; padding: 0; }
         .actions { flex-direction: column; width: 170px; justify-content: center; }
         #tabs button { padding: 8px 0; }
       }
@@ -604,16 +631,16 @@
           <span id="elapsed">0:00</span>
           <span id="dots"></span>
           <span class="grow"></span>
-          <span class="ver" id="version"></span>
           <!-- A bout saved with Save raw, opened again to re-cut. -->
-          <button class="icon" id="open-saved" title="Open saved bout" aria-label="Open saved bout">📂</button>
-          <button class="icon" id="help-open" title="How to use it">?</button>
+          <button class="icon" id="open-saved" title="Open saved bout" aria-label="Open saved bout"><b aria-hidden="true">📂</b> Open saved</button>
+          <button class="icon" id="help-open" title="How to use it"><b aria-hidden="true">?</b> Help</button>
         </div>
         <p class="tapHint" id="tapHint">tap anywhere to mark</p>
         <!-- On the picture: the one thing to press, on what is about to be filmed. -->
         <button id="start">START</button>
       </div>
       <p class="note" id="live-note">Point it at the fight, then press START.</p>
+      <p class="ver" id="version"></p>
       <input id="open-file" type="file" accept=".zip,application/zip" hidden />
       <div class="actions">
         <button id="toReview" disabled>REVIEW</button>
@@ -760,7 +787,7 @@
         <h2>Ending a bout loses it</h2>
         <p>
           Nothing is kept once a bout ends — unless it was saved with <b>Save raw</b>:
-          <b>📂</b>, beside <b>?</b> on the start screen, opens that zip again, as it
+          <b>📂 Open saved</b>, at the top of the start screen beside <b>Help</b>, opens that zip again, as it
           was left, to re-cut. On the summary, <b>BACK</b> carries on the same
           bout, and <b>Discard</b> throws all of it away, asking first. Once a
           video has been saved, <b>New bout</b> starts the next one.

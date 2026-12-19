@@ -8,6 +8,13 @@ One entry per chunk, newest first, marked with the chunk's own letter:
 
 See `.claude/skills/chunks/SKILL.md` for the agreement these letters come from.
 
+## 1.1.61
+
+- **D** — The start screen's two buttons, Open saved and Help, are now big and
+  labelled, side by side across the whole top of the picture, rather than two
+  small icons in the corner. The version has moved to the bottom, under the
+  hint (bottom right, held sideways); holding it still opens a problem report.
+
 ## 1.1.60
 
 - **B** — On Android the share sheet turns the raw zip down every time, with

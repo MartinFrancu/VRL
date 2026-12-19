@@ -81,7 +81,7 @@ and untouched, with `bout.json` (everything about the bout: marks, hits with
 their side and x/y, ticks, the title, the window, when it was filmed) and
 `markers.csv` (every mark and hit as a table, times in each file and on the
 clock) beside them: to cut by hand in an editor, or keep — and to open again:
-**📂** (Open saved bout), beside **?** on the start screen, picks such a zip and puts the bout
+**📂 Open saved**, at the top of the start screen beside **? Help**, picks such a zip and puts the bout
 back on the summary as it was saved (ticks, hits, title, window), to re-cut,
 annotate, save again, or carry on filming into. **BACK**
 carries on the same bout, and **Discard** throws it away, asking first. Once a
