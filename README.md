@@ -31,8 +31,10 @@ press it.
 
 **Filming** — **tap the picture** whenever you see something worth a second
 look. The whole picture is the button, because you are watching the fight rather
-than the screen. It flashes and buzzes so you know it took, and the dots along
-the top count them. Mark as often as you like; it keeps filming throughout.
+than the screen. It flashes and buzzes so you know it took. Top left, a red dot
+beside the clock says it is filming, and a white dot for each mark counts them —
+from five, the number instead. Mark as often as you like; it keeps filming
+throughout.
 Turn the phone the other way while filming — upright to sideways, or back —
 and a huge red **!** over a turning phone covers the picture: the recording
 keeps the shape it started in, so the rest is coming out sideways. Turn it back and the warning

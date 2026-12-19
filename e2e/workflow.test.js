@@ -85,6 +85,77 @@ describe('getting a bout filmed', () => {
     expect(await app.markCount()).toBe(2);
   });
 
+  /** A red dot beside the clock, on a pill of its own: filming, at a glance. */
+  test('shows it is filming with a red dot beside the clock', async ({ onTestFinished }) => {
+    const app = await freshApp(onTestFinished);
+    await app.start();
+
+    const rec = await app.page.evaluate(() => {
+      const dot = getComputedStyle(document.getElementById('elapsed'), '::before');
+      return { colour: dot.backgroundColor, width: parseFloat(dot.width), pill: getComputedStyle(document.getElementById('elapsed')).borderRadius };
+    });
+    expect(rec.colour).toBe('rgb(229, 72, 77)');
+    expect(rec.width).toBeGreaterThan(8);
+    expect(parseFloat(rec.pill)).toBeGreaterThan(10);
+  });
+
+  /** Nothing before the first; a white dot each up to four; from five, the number in words. */
+  test('shows the marks as dots, and as a number from five', async ({ onTestFinished }) => {
+    const app = await freshApp(onTestFinished);
+    await app.start();
+    expect((await app.marksShown()).showing).toBe(false);
+
+    await app.mark();
+    await app.film(300);
+    await app.mark();
+    expect(await app.marksShown()).toEqual({ dots: 2, words: '', showing: true });
+    expect(await app.page.evaluate(() => getComputedStyle(document.querySelector('#dots i')).backgroundColor)).toBe('rgb(255, 255, 255)');
+
+    for (let i = 0; i < 3; i++) {
+      await app.film(300);
+      await app.mark();
+    }
+    expect(await app.marksShown()).toEqual({ dots: 0, words: '5 marks', showing: true });
+    expect(await app.markCount()).toBe(5);
+  });
+
+  /** Said once, until it has been done: after the first mark the referee knows. */
+  test('stops saying "tap anywhere to mark" once a mark is taken', async ({ onTestFinished }) => {
+    const app = await freshApp(onTestFinished);
+    await app.start();
+    expect(await app.tapHintShowing()).toBe(true);
+
+    await app.mark();
+
+    await app.page.waitForFunction(() => getComputedStyle(document.getElementById('tapHint')).opacity === '0');
+    expect(await app.tapHintShowing()).toBe(false);
+  });
+
+  /** REVIEW and END in the start screen's lettering; REVIEW in its cyan once there is something to review. */
+  test('dresses REVIEW as the button to press once there is a mark', async ({ onTestFinished }) => {
+    const app = await freshApp(onTestFinished);
+    await app.start();
+    const look = (id) =>
+      app.page.evaluate((id) => {
+        const style = getComputedStyle(document.getElementById(id));
+        return { background: style.backgroundColor, font: `${style.fontWeight} ${style.textTransform}` };
+      }, id);
+    const accent = await app.page.evaluate(() => {
+      const probe = document.createElement('i');
+      probe.style.color = 'var(--accent)';
+      document.body.append(probe);
+      const colour = getComputedStyle(probe).color;
+      probe.remove();
+      return colour;
+    });
+    expect((await look('toReview')).background).not.toBe(accent);
+
+    await app.mark();
+
+    expect(await look('toReview')).toEqual({ background: accent, font: '700 uppercase' });
+    expect((await look('end')).font).toBe('700 uppercase');
+  });
+
   /**
    * The recording keeps the shape it started in, so a phone turned halfway
    * through films the rest sideways. Shown so huge it cannot be missed: a

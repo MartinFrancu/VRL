@@ -8,6 +8,16 @@ One entry per chunk, newest first, marked with the chunk's own letter:
 
 See `.claude/skills/chunks/SKILL.md` for the agreement these letters come from.
 
+## 1.1.64
+
+- **D** — Filming says so at a glance: the clock sits on a pill of its own,
+  bigger, beside a red dot. The marks have a pill beside it — a white dot each
+  (red is the clock's), and from five the number in words, since five dots and
+  six are hard to tell apart mid-bout; nothing before the first. "tap anywhere
+  to mark" is bigger and goes once the first mark is taken. REVIEW and END take
+  the start screen's lettering, and REVIEW its cyan once there is a mark to
+  review.
+
 ## 1.1.63
 
 - **D** — The start screen has one kind of button: Open saved and Help lose

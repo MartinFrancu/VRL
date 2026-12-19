@@ -220,7 +220,7 @@ export async function openApp(browser, { url, shareSheet = false }) {
     version: () => read(() => document.getElementById('version').textContent),
     note: () => read(() => document.getElementById('live-note').textContent),
     elapsed: () => read(() => document.getElementById('elapsed').textContent),
-    markCount: () => read(() => document.getElementById('dots').children.length),
+    markCount: () => read(() => Number(document.getElementById('dots').dataset.count ?? 0)),
     reviewOffered: () => read(() => !document.getElementById('toReview').disabled),
 
     async start() {
@@ -283,11 +283,19 @@ export async function openApp(browser, { url, shareSheet = false }) {
       const camera = page.locator('#camera');
       const box = await camera.boundingBox();
       await camera.click({ position: { x: Math.min(150, box.width * 0.36), y: Math.min(520, box.height * 0.6) } });
-      await page.waitForFunction((was) => document.getElementById('dots').children.length > was, before);
+      await page.waitForFunction((was) => Number(document.getElementById('dots').dataset.count ?? 0) > was, before);
     },
 
     /** Tap one of the buttons that sits on top of the picture. */
     tapButtonOnPicture: (id) => page.locator(`#${id}`).click(),
+
+    /** How the marks taken so far are shown while filming: dots, or words. */
+    marksShown: () =>
+      read(() => {
+        const dots = document.getElementById('dots');
+        return { dots: dots.querySelectorAll('i').length, words: dots.querySelector('b')?.textContent ?? '', showing: dots.offsetWidth > 0 };
+      }),
+    tapHintShowing: () => read(() => getComputedStyle(document.getElementById('tapHint')).opacity !== '0'),
 
     /**
      * Stop filming and look at the marks. Waits for the recording to have been

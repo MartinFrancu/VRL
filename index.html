@@ -168,7 +168,28 @@
         text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
       }
       .hud .grow { flex: 1; }
-      #elapsed { font-variant-numeric: tabular-nums; font-family: ui-monospace, Menlo, monospace; }
+      /* The clock on a pill with a red dot: filming, at a glance. */
+      #elapsed {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        background: rgba(0, 0, 0, 0.6);
+        font-size: 18px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        font-family: ui-monospace, Menlo, monospace;
+        text-shadow: none;
+      }
+      #elapsed::before {
+        content: '';
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: #e5484d;
+        box-shadow: 0 0 0 3px rgba(229, 72, 77, 0.35);
+      }
       /* Both belong to a bout in progress. In idle there is no elapsed time
          and no marks, so neither has anything to say. */
       body[data-screen="idle"] #elapsed,
@@ -176,15 +197,20 @@
 
       /* One per mark, however many that turns out to be. It wraps rather than
          running off the edge, which only happens at counts no bout reaches. */
-      #dots { display: flex; gap: 6px; flex-wrap: wrap; max-width: 60%; row-gap: 4px; }
-      #dots i {
-        width: 11px;
-        height: 11px;
-        border-radius: 50%;
-        border: 1px solid var(--faded);
-        display: block;
+      /* The marks, on a pill beside the clock: white dots (red is the clock's),
+         or the number in words from five. Nothing until the first. */
+      #dots {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        background: rgba(0, 0, 0, 0.6);
+        text-shadow: none;
       }
-      #dots i.on { background: var(--mark); border-color: var(--mark); }
+      #dots:empty { display: none; }
+      #dots i { width: 14px; height: 14px; border-radius: 50%; display: block; background: #fff; }
+      #dots b { font-size: 18px; font-weight: 700; color: #fff; }
 
       .icon {
         padding: 4px 9px;
@@ -281,11 +307,13 @@
         bottom: 10px;
         margin: 0;
         text-align: center;
-        font-size: 13px;
-        color: rgba(255, 255, 255, 0.75);
+        font-size: 17px;
+        color: #fff;
         text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
         pointer-events: none;
+        transition: opacity 300ms;
       }
+      .tapHint.gone { opacity: 0; }
       body[data-screen="idle"] .tapHint { display: none; }
 
       .actions { display: flex; gap: 10px; padding: 12px; flex: none; }
@@ -299,8 +327,11 @@
       }
       /* With START on the picture, idle has nothing for the row below. */
       body[data-screen="idle"] .actions { display: none; }
-      #toReview, #end { flex: 1; font-size: 17px; padding: 16px 0; }
+      /* In the start screen's lettering. REVIEW is the one to press once there
+         is a mark, so it takes START's cyan then; END stays plain. */
+      #toReview, #end { flex: 1; font-size: 17px; padding: 16px 0; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
       #toReview { border-color: var(--accent); color: var(--accent); }
+      #toReview:not(:disabled) { background: var(--accent); color: #06232a; }
       body[data-screen="idle"] #toReview,
       body[data-screen="idle"] #end,
       body[data-screen="recording"] #start { display: none; }

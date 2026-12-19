@@ -40,7 +40,7 @@ import { Seeker } from './app/render/seeker.js';
 import { endingMs, hitTally, reelFilename, reelLengthMs } from './app/render/reel.js';
 import { EventLog, issueUrl, reportText } from './app/report/report.js';
 
-const VERSION = '1.1.63';
+const VERSION = '1.1.64';
 
 const el = (id) => document.getElementById(id);
 
@@ -1609,15 +1609,31 @@ function holdToReport(element) {
 
 // ---------------------------------------------------------------- the trimmings
 
-/** One dot per mark taken, so the count is read rather than counted. */
+/** Up to this many, a dot each; beyond, a dot each is something to count. */
+const MOST_DOTS = 4;
+
+/**
+ * The marks taken: a white dot each, read at a glance — and from five, the
+ * number in words, since five dots and six are hard to tell apart mid-bout.
+ * The first mark also retires the hint: by then the referee knows.
+ */
 function renderDots() {
   const dots = el('dots');
+  const count = capture.markCount;
   dots.innerHTML = '';
-  for (let taken = 0; taken < capture.markCount; taken++) {
-    const dot = document.createElement('i');
-    dot.className = 'on';
-    dots.append(dot);
+  dots.dataset.count = String(count);
+  if (count > MOST_DOTS) {
+    const words = document.createElement('b');
+    words.textContent = `${count} marks`;
+    dots.append(words);
+  } else {
+    for (let taken = 0; taken < count; taken++) {
+      const dot = document.createElement('i');
+      dot.className = 'on';
+      dots.append(dot);
+    }
   }
+  el('tapHint').classList.toggle('gone', count > 0);
 }
 
 function renderTapHint() {
