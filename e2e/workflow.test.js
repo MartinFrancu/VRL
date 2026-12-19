@@ -211,6 +211,19 @@ describe('getting a bout filmed', () => {
     expect(version).not.toBeNull();
     expect(version.top).toBeGreaterThanOrEqual(note.top + note.height - 1);
   });
+
+  /** The SBA's mark, small, bottom left: who made it, without shouting. */
+  test('signs the start screen with the logo and the name, bottom left', async ({ onTestFinished }) => {
+    const app = await freshApp(onTestFinished);
+
+    const logo = await app.boxOf('sig-logo');
+    const note = await app.boxOf('live-note');
+    expect(logo).not.toBeNull();
+    expect(logo.left).toBeLessThan(30);
+    expect(logo.top).toBeGreaterThanOrEqual(note.top + note.height - 1);
+    expect(await app.page.locator('#sig').textContent()).toContain('SBA Replay Lite');
+    expect(await app.page.evaluate(() => document.getElementById('sig-logo').naturalWidth)).toBeGreaterThan(0);
+  });
 });
 
 /**

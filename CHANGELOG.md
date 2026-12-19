@@ -8,6 +8,13 @@ One entry per chunk, newest first, marked with the chunk's own letter:
 
 See `.claude/skills/chunks/SKILL.md` for the agreement these letters come from.
 
+## 1.1.62
+
+- **D** — The SBA's falcon on the start screen, small, at the bottom left
+  beside the app's name, with the version on the right. A new check fails if
+  the list of files kept offline names one that is not there, or misses a
+  picture the page uses: one missing file is an app that never works offline.
+
 ## 1.1.61
 
 - **D** — The start screen's two buttons, Open saved and Help, are now big and

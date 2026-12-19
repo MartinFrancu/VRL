@@ -209,16 +209,23 @@
         text-shadow: none;
       }
       .hud .icon b { font-size: 19px; }
-      /* So "am I running the one you just fixed?" is answerable without asking:
-         at the bottom, out of the way of everything there is to press. */
-      .ver {
+      /* A signature along the bottom: the SBA's mark and the app's name on the
+         left, the version on the right — so "am I running the one you just
+         fixed?" is answerable without asking, out of the way of everything
+         there is to press. */
+      #sig {
+        display: flex;
+        align-items: center;
+        gap: 8px;
         margin: 0;
-        padding: 0 12px 10px;
-        text-align: center;
+        padding: 0 14px 12px;
         font-size: 12px;
         color: var(--faded);
         font-family: ui-monospace, Menlo, monospace;
       }
+      #sig .grow { flex: 1; }
+      #sig-logo { width: 26px; height: 26px; }
+      body[data-screen="recording"] #sig { display: none; }
       /* Only in idle. While filming the whole picture is the mark button, and
          anything sitting on top of it is somewhere a mark can be lost. */
       body[data-screen="recording"] #help-open,
@@ -600,7 +607,7 @@
         #live { flex-direction: row; }
         #live-note { display: none; }
         #live { position: relative; }
-        #version { position: absolute; right: 12px; bottom: 6px; padding: 0; }
+        #sig { position: absolute; left: 0; right: 0; bottom: 0; }
         .actions { flex-direction: column; width: 170px; justify-content: center; }
         #tabs button { padding: 8px 0; }
       }
@@ -640,7 +647,8 @@
         <button id="start">START</button>
       </div>
       <p class="note" id="live-note">Point it at the fight, then press START.</p>
-      <p class="ver" id="version"></p>
+      <!-- Who made it, small: the SBA's mark and the app's name, and the version. -->
+      <p id="sig"><img id="sig-logo" src="./logo.png" alt="" /><span>SBA Replay Lite</span><span class="grow"></span><span class="ver" id="version"></span></p>
       <input id="open-file" type="file" accept=".zip,application/zip" hidden />
       <div class="actions">
         <button id="toReview" disabled>REVIEW</button>
