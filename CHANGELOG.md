@@ -8,6 +8,13 @@ One entry per chunk, newest first, marked with the chunk's own letter:
 
 See `.claude/skills/chunks/SKILL.md` for the agreement these letters come from.
 
+## 1.1.63
+
+- **D** — The start screen has one kind of button: Open saved and Help lose
+  their icons (the folder and the question mark said nothing the words did
+  not) and take START's look — filled cyan, dark bold capitals. START stays
+  round.
+
 ## 1.1.62
 
 - **D** — The SBA's falcon on the start screen, small, at the bottom left

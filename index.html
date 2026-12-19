@@ -193,7 +193,8 @@
         background: rgba(0, 0, 0, 0.4);
       }
       /* The start screen's two: side by side across the top, the whole width
-         between them, big enough for a thumb. While filming they are gone. */
+         between them, big enough for a thumb — and dressed as START is, so the
+         screen has one kind of button. While filming they are gone. */
       body[data-screen="idle"] .hud .grow { display: none; }
       body[data-screen="idle"] .hud .icon {
         flex: 1;
@@ -203,12 +204,16 @@
         justify-content: center;
         gap: 8px;
         font-size: 17px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
         border-radius: 12px;
-        background: rgba(0, 0, 0, 0.55);
-        border: 1px solid rgba(255, 255, 255, 0.25);
+        background: var(--accent);
+        color: #06232a;
+        border: 1px solid var(--accent);
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
         text-shadow: none;
       }
-      .hud .icon b { font-size: 19px; }
       /* A signature along the bottom: the SBA's mark and the app's name on the
          left, the version on the right — so "am I running the one you just
          fixed?" is answerable without asking, out of the way of everything
@@ -288,7 +293,7 @@
       #start {
         position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 2;
         width: 150px; height: 150px; padding: 0; border-radius: 50%;
-        font-size: 26px; font-weight: 700; letter-spacing: 0.04em;
+        font-size: 26px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
         background: var(--accent); color: #06232a; border-color: var(--accent);
         box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
       }
@@ -639,8 +644,8 @@
           <span id="dots"></span>
           <span class="grow"></span>
           <!-- A bout saved with Save raw, opened again to re-cut. -->
-          <button class="icon" id="open-saved" title="Open saved bout" aria-label="Open saved bout"><b aria-hidden="true">📂</b> Open saved</button>
-          <button class="icon" id="help-open" title="How to use it"><b aria-hidden="true">?</b> Help</button>
+          <button class="icon" id="open-saved" title="Open saved bout" aria-label="Open saved bout">Open saved</button>
+          <button class="icon" id="help-open" title="How to use it">Help</button>
         </div>
         <p class="tapHint" id="tapHint">tap anywhere to mark</p>
         <!-- On the picture: the one thing to press, on what is about to be filmed. -->
@@ -795,7 +800,7 @@
         <h2>Ending a bout loses it</h2>
         <p>
           Nothing is kept once a bout ends — unless it was saved with <b>Save raw</b>:
-          <b>📂 Open saved</b>, at the top of the start screen beside <b>Help</b>, opens that zip again, as it
+          <b>Open saved</b>, at the top of the start screen beside <b>Help</b>, opens that zip again, as it
           was left, to re-cut. On the summary, <b>BACK</b> carries on the same
           bout, and <b>Discard</b> throws all of it away, asking first. Once a
           video has been saved, <b>New bout</b> starts the next one.

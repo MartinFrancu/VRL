@@ -224,6 +224,35 @@ describe('getting a bout filmed', () => {
     expect(await app.page.locator('#sig').textContent()).toContain('SBA Replay Lite');
     expect(await app.page.evaluate(() => document.getElementById('sig-logo').naturalWidth)).toBeGreaterThan(0);
   });
+
+  /** Three buttons, one look: words, no icons; START's colours and lettering; START still round. */
+  test('gives the start screen\'s buttons one look, START still round', async ({ onTestFinished }) => {
+    const app = await freshApp(onTestFinished);
+
+    const looks = await app.page.evaluate(() =>
+      ['open-saved', 'help-open', 'start'].map((id) => {
+        const button = document.getElementById(id);
+        const style = getComputedStyle(button);
+        return {
+          text: button.textContent.trim(),
+          icons: button.children.length,
+          background: style.backgroundColor,
+          color: style.color,
+          font: `${style.fontFamily} ${style.fontWeight} ${style.textTransform}`,
+          round: style.borderRadius,
+        };
+      })
+    );
+    const [open, help, start] = looks;
+    expect([open.text, help.text]).toEqual(['Open saved', 'Help']);
+    expect(open.icons + help.icons).toBe(0);
+    for (const button of [open, help]) {
+      expect(button.background).toBe(start.background);
+      expect(button.color).toBe(start.color);
+      expect(button.font).toBe(start.font);
+    }
+    expect(start.round).toBe('50%');
+  });
 });
 
 /**
