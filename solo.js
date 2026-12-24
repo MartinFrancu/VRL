@@ -40,7 +40,7 @@ import { Seeker } from './app/render/seeker.js';
 import { endingMs, hitTally, reelFilename, reelLengthMs } from './app/render/reel.js';
 import { EventLog, issueUrl, reportText } from './app/report/report.js';
 
-const VERSION = '1.1.66';
+const VERSION = '1.1.67';
 
 const el = (id) => document.getElementById(id);
 
@@ -690,9 +690,14 @@ let scrubMode = (() => {
   }
 })();
 
+/** A mode chosen in Settings that the picture has not shown yet. */
+let scrubToShow = false;
+
 function setScrubMode(mode) {
   trace('scrub', mode);
-  scrubMode = mode === 'step' ? 'step' : 'drag';
+  const chosen = mode === 'step' ? 'step' : 'drag';
+  if (chosen !== scrubMode) scrubToShow = true;
+  scrubMode = chosen;
   try {
     localStorage.setItem(SCRUB_KEY, scrubMode);
   } catch {
@@ -1791,7 +1796,22 @@ el('help-open').addEventListener('click', openSettings);
 el('review-settings').addEventListener('click', openSettings);
 el('help-close').addEventListener('click', () => {
   el('help').hidden = true;
+  // Back on the picture after choosing Drag or Step: show what it now does.
+  if (scrubToShow && document.body.dataset['screen'] === 'review') showScrubMode();
+  scrubToShow = false;
 });
+
+/** For a moment, on the picture: what a tap or a drag now does. */
+let scrubShowTimer = 0;
+function showScrubMode() {
+  const show = el('scrub-show');
+  show.dataset['mode'] = scrubMode;
+  show.hidden = true;
+  void show.offsetWidth; // restart the animation, if it was still showing
+  show.hidden = false;
+  clearTimeout(scrubShowTimer);
+  scrubShowTimer = setTimeout(() => (show.hidden = true), 1400);
+}
 
 el('export-back').addEventListener('click', carryOn);
 el('annotate').addEventListener('click', toggleAnnotating);

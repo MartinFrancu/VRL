@@ -451,6 +451,58 @@
       #hit-blue.on { background: var(--blue); border-color: var(--blue); color: #fff; }
       #hit-done { border-color: var(--accent); color: var(--accent); }
       body.placing .dragHint { display: none; }
+
+      /* What the new mode does, shown on the picture for a moment. */
+      #scrub-show {
+        position: absolute;
+        inset: 0;
+        z-index: 3;
+        pointer-events: none;
+        animation: scrub-show 1.4s ease forwards;
+      }
+      #scrub-show[hidden] { display: none; }
+      #scrub-show[data-mode="step"] .show-drag,
+      #scrub-show[data-mode="drag"] .show-step { display: none; }
+      @keyframes scrub-show { 0% { opacity: 0; } 12% { opacity: 1; } 78% { opacity: 1; } 100% { opacity: 0; } }
+      .show-step { position: absolute; inset: 0; display: flex; }
+      .show-step span {
+        flex: 1;
+        display: grid;
+        place-content: center;
+        text-align: center;
+        font-size: 34px;
+        font-weight: 700;
+        color: #fff;
+        text-shadow: 0 1px 6px #000;
+        background: rgba(0, 0, 0, 0.35);
+      }
+      .show-step span small { font-size: 16px; font-weight: 600; margin-top: 4px; }
+      .show-step span + span { border-left: 2px dashed rgba(255, 255, 255, 0.75); }
+      /* A tap on each half in turn: left, then right. */
+      .show-step span:first-child { animation: half-tap 1.4s ease; }
+      .show-step span:last-child { animation: half-tap 1.4s ease 0.45s; }
+      @keyframes half-tap { 0%, 100% { background: rgba(0, 0, 0, 0.35); } 25% { background: rgba(55, 200, 216, 0.45); } }
+      .show-drag { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.35); }
+      .show-drag .track {
+        position: absolute; left: 15%; right: 15%; top: 50%; height: 4px; margin-top: -2px;
+        background: var(--accent); border-radius: 2px;
+      }
+      .show-drag .track::before, .show-drag .track::after {
+        content: ''; position: absolute; top: -8px; border: 10px solid transparent;
+      }
+      .show-drag .track::before { left: -14px; border-right: 14px solid var(--accent); border-left: 0; }
+      .show-drag .track::after { right: -14px; border-left: 14px solid var(--accent); border-right: 0; }
+      /* A thumb, sliding back and on. */
+      .show-drag .finger {
+        position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px;
+        border-radius: 50%; background: #fff; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+        animation: thumb-slide 1.4s ease-in-out;
+      }
+      @keyframes thumb-slide { 0%, 100% { transform: translateX(0); } 30% { transform: translateX(-80px); } 70% { transform: translateX(80px); } }
+      .show-drag small {
+        position: absolute; left: 0; right: 0; top: calc(50% + 28px); text-align: center;
+        font-size: 16px; font-weight: 600; color: #fff; text-shadow: 0 1px 6px #000;
+      }
       .dragHint {
         position: absolute;
         left: 0;
@@ -745,6 +797,12 @@
              the saved video. Touches pass straight through it to the stage. -->
         <canvas id="hit-layer"></canvas>
         <span id="readout">+0.00s</span>
+        <!-- Shown for a moment after Drag or Step is chosen: what the picture
+             now does. Over the picture, never in its way. -->
+        <div id="scrub-show" hidden aria-hidden="true">
+          <div class="show-step"><span>◀<small>1 frame back</small></span><span>▶<small>1 frame on</small></span></div>
+          <div class="show-drag"><i class="track"></i><i class="finger"></i><small>drag: back · on</small></div>
+        </div>
         <p class="dragHint">drag anywhere to move through it</p>
         <div id="shortfall"></div>
         <div id="progress"><i></i></div>

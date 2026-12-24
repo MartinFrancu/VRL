@@ -647,6 +647,55 @@ describe('stepping frame by frame', () => {
     expect(await app.positionMs()).toBeGreaterThan(start + 10);
   });
 
+  /**
+   * Switched in Settings, the change is shown on the picture as Settings
+   * closes: for a moment, what a tap or a drag now does — then out of the way.
+   */
+  test('shows on the picture, for a moment, what the new mode does', async ({ onTestFinished }) => {
+    const app = await reviewing(onTestFinished);
+    const shown = () =>
+      app.page.evaluate(() => {
+        const show = document.getElementById('scrub-show');
+        return show.hidden ? null : show.dataset.mode;
+      });
+
+    await app.page.locator('#review-settings').click();
+    await app.page.locator('#scrub-flip button[data-mode="step"]').click();
+    expect(await shown()).toBeNull();
+    await app.page.locator('#help-close').click();
+
+    expect(await shown()).toBe('step');
+    await app.page.waitForFunction(() => document.getElementById('scrub-show').hidden, undefined, { timeout: 3000 });
+
+    await app.page.locator('#review-settings').click();
+    await app.page.locator('#scrub-flip button[data-mode="drag"]').click();
+    await app.page.locator('#help-close').click();
+    expect(await shown()).toBe('drag');
+  });
+
+  /** Nothing changed, nothing to show. */
+  test('shows nothing when Settings closes with the mode unchanged', async ({ onTestFinished }) => {
+    const app = await reviewing(onTestFinished);
+
+    await app.page.locator('#review-settings').click();
+    await app.page.locator('#help-close').click();
+
+    expect(await app.page.evaluate(() => document.getElementById('scrub-show').hidden)).toBe(true);
+  });
+
+  /** It is a picture over the picture, not in its way: a tap through it still steps. */
+  test('lets taps through while it shows', async ({ onTestFinished }) => {
+    const app = await reviewing(onTestFinished);
+    await app.page.locator('#review-settings').click();
+    await app.page.locator('#scrub-flip button[data-mode="step"]').click();
+    await app.page.locator('#help-close').click();
+    const start = await app.positionMs();
+
+    await app.tapPictureAt(0.8, 0.5);
+
+    expect(await app.positionMs()).toBeGreaterThan(start + 10);
+  });
+
   /** What the picture does, said under it, for the mode it is in. */
   test('says under the picture what a drag or a tap does', async ({ onTestFinished }) => {
     const app = await reviewing(onTestFinished);

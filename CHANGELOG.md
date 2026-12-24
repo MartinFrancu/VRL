@@ -8,6 +8,14 @@ One entry per chunk, newest first, marked with the chunk's own letter:
 
 See `.claude/skills/chunks/SKILL.md` for the agreement these letters come from.
 
+## 1.1.67
+
+- **D** — Choosing Drag or Step in Settings is shown on the picture as Settings
+  closes, for about a second and a half: for Step, the two halves with
+  "1 frame back" and "1 frame on", lighting up in turn as if tapped; for Drag,
+  a thumb sliding back and on along an arrow. It never stands in the way of a
+  tap, and shows nothing if the mode did not change.
+
 ## 1.1.66
 
 - **D** — The review screen in the same dress as the rest. The chosen mark is
