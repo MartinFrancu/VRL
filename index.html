@@ -222,6 +222,7 @@
          between them, big enough for a thumb — and dressed as START is, so the
          screen has one kind of button. While filming they are gone. */
       body[data-screen="idle"] .hud .grow { display: none; }
+      .hud .icon b { font-size: 20px; font-weight: 400; }
       body[data-screen="idle"] .hud .icon {
         flex: 1;
         min-height: 52px;
@@ -531,25 +532,6 @@
       }
       #report .close { width: 100%; margin-top: 10px; }
 
-      /* ---------- the panel behind the ⓘ ---------- */
-
-      #diag {
-        position: fixed;
-        inset: 0;
-        overflow: auto;
-        padding: calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
-        background: #06090b;
-        font-family: ui-monospace, Menlo, Consolas, monospace;
-        font-size: 12.5px;
-        line-height: 1.6;
-        z-index: 30;
-      }
-      #diag[hidden] { display: none; }
-      #diag-body { white-space: pre-wrap; word-break: break-word; }
-      #diag h2 { font-size: 13px; margin: 18px 0 4px; color: var(--accent); }
-      #diag .close { position: sticky; top: 0; float: right; }
-      #diag .headline { color: var(--warm); }
-
       /* Set once, not while looking — so they live here rather than on the screen. */
       .tune { display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: var(--faded); }
       .tune label { display: flex; align-items: center; gap: 10px; }
@@ -616,18 +598,75 @@
         color: var(--faded);
         word-break: break-all;
       }
-      #help .close { width: 100%; margin-top: 24px; padding: 16px; font-size: 16px; }
-      /* Below the way out, and quieter than it: this is for the afternoon
-         something goes wrong, not for the afternoon it works. */
-      #help .debug {
-        width: 100%;
-        margin-top: 10px;
-        padding: 12px;
-        font-size: 13px;
-        color: var(--faded);
-        background: none;
-        border-color: transparent;
+      /* The way out, at the top where it is looked for, staying there. */
+      #help .help-head {
+        position: sticky;
+        top: calc(-16px - env(safe-area-inset-top));
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: calc(-16px - env(safe-area-inset-top)) -20px 8px;
+        padding: calc(12px + env(safe-area-inset-top)) 20px 12px;
+        background: var(--ground);
+        border-bottom: 1px solid #ffffff14;
       }
+      #help h1 { flex: 1; margin: 0; font-size: 20px; }
+      #help .close { padding: 10px 16px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+      /* First, and big: the thing to find in a hurry. */
+      #report-open {
+        width: 100%;
+        margin-top: 8px;
+        padding: 16px;
+        font-size: 17px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        background: var(--accent);
+        color: #06232a;
+        border-color: var(--accent);
+      }
+      /* Two buttons that are one choice: the chosen one lit. */
+      .flip { display: flex; padding: 4px; border-radius: 999px; background: #0a0e12; border: 1px solid #ffffff22; }
+      .flip button {
+        flex: 1;
+        padding: 10px 0;
+        border-radius: 999px;
+        border: none;
+        background: none;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--faded);
+      }
+      .flip button.on { background: var(--accent); color: #06232a; }
+      .scrub-drawn { margin: 14px 0 0; }
+      .scrub-drawn svg { display: block; width: 100%; max-width: 340px; height: auto; margin: 0 auto 6px; }
+      .scrub-drawn figcaption { font-size: 14px; line-height: 1.45; color: var(--ink); text-align: center; }
+      .scrub-drawn text { fill: var(--ink); font-size: 15px; font-family: inherit; }
+      .scrub-drawn .frame { fill: #ffffff0d; stroke: #ffffff40; }
+      .scrub-drawn .lit, .scrub-drawn .split { stroke: var(--accent); }
+      .scrub-drawn .lit-fill { fill: var(--accent); }
+      .scrub-drawn .finger { fill: var(--ink); }
+      .scrub-drawn .arrow { fill: var(--accent); font-size: 30px; font-weight: 700; }
+      /* Only the chosen mode's picture. */
+      #help:not([data-scrub="step"]) #scrub-drawn-step,
+      #help[data-scrub="step"] #scrub-drawn-drag { display: none; }
+      #help details { margin-top: 22px; border: 1px solid #ffffff1f; border-radius: 12px; padding: 0 14px; }
+      #help summary { padding: 14px 0; font-weight: 700; color: var(--ink); cursor: pointer; }
+      #help details[open] { padding-bottom: 14px; }
+      #report-open + h2 { margin-top: 24px; }
+      #help h3 { font-size: 13px; font-weight: 600; color: var(--faded); margin: 6px 0 8px; }
+      #help .tune + h3 { margin-top: 16px; }
+      #diag-body {
+        white-space: pre-wrap;
+        word-break: break-word;
+        font-family: ui-monospace, Menlo, Consolas, monospace;
+        font-size: 12.5px;
+        line-height: 1.6;
+        color: var(--faded);
+      }
+      #diag-body h2 { font-size: 13px; margin: 14px 0 2px; color: var(--accent); }
 
       .note { padding: 12px; color: var(--faded); font-size: 13.5px; text-align: center; }
       body[data-screen="recording"] #live-note { display: none; }
@@ -676,7 +715,7 @@
           <span class="grow"></span>
           <!-- A bout saved with Save raw, opened again to re-cut. -->
           <button class="icon" id="open-saved" title="Open saved bout" aria-label="Open saved bout">Open saved</button>
-          <button class="icon" id="help-open" title="How to use it">Help</button>
+          <button class="icon" id="help-open" title="Settings and how to use it"><b aria-hidden="true">⚙</b> Settings</button>
         </div>
         <p class="tapHint" id="tapHint">tap anywhere to mark</p>
         <!-- On the picture: the one thing to press, on what is about to be filmed. -->
@@ -809,15 +848,69 @@
     </div>
 
 
-    <!-- Read before a tournament, not during one. Kept short on purpose. -->
+    <!-- Settings and help, one screen, opened by the gear. In the order they
+         are needed: a problem to report, the one choice a referee makes, the
+         sliders folded away, then how to use it — read before a tournament,
+         not during one — and diagnostics last of all. -->
     <div id="help" hidden>
       <div class="sheet">
-        <h2>How to use it</h2>
+        <header class="help-head">
+          <h1>Settings &amp; help</h1>
+          <button class="close" id="help-close">Close</button>
+        </header>
+
+        <button id="report-open">Report a problem</button>
+
+        <h2>Moving through a moment</h2>
+        <div class="flip" id="scrub-flip" role="group" aria-label="Moving through a moment">
+          <button data-mode="drag">Drag</button>
+          <button data-mode="step">Step</button>
+        </div>
+        <figure class="scrub-drawn" id="scrub-drawn-drag">
+          <svg viewBox="0 0 300 150" aria-hidden="true">
+            <rect x="40" y="6" width="220" height="138" rx="10" class="frame" />
+            <line x1="70" y1="70" x2="230" y2="70" class="lit" stroke-width="4" stroke-linecap="round" />
+            <path d="M70 70 l14 -10 v20 z M230 70 l-14 -10 v20 z" class="lit-fill" />
+            <circle cx="150" cy="70" r="13" class="finger" />
+            <text x="80" y="108" text-anchor="middle">back</text>
+            <text x="220" y="108" text-anchor="middle">on</text>
+          </svg>
+          <figcaption>Drag across the picture, as far as you like: left goes back, right goes on.</figcaption>
+        </figure>
+        <figure class="scrub-drawn" id="scrub-drawn-step">
+          <svg viewBox="0 0 300 150" aria-hidden="true">
+            <rect x="40" y="6" width="220" height="138" rx="10" class="frame" />
+            <line x1="150" y1="14" x2="150" y2="136" class="split" stroke-dasharray="6 5" stroke-width="2" />
+            <text x="95" y="72" text-anchor="middle" class="arrow">◀</text>
+            <text x="95" y="104" text-anchor="middle">1 frame back</text>
+            <text x="205" y="72" text-anchor="middle" class="arrow">▶</text>
+            <text x="205" y="104" text-anchor="middle">1 frame on</text>
+          </svg>
+          <figcaption>Tap the left or right half of the picture for a frame back or on. Dragging still works too.</figcaption>
+        </figure>
+
+        <!-- Set once, before a tournament, if ever: folded, so nobody new to it
+             lands on a page of sliders. -->
+        <details id="more-settings">
+          <summary>More settings</summary>
+          <h3>How much to show either side of a mark</h3>
+          <div class="tune">
+            <label>before <input id="lead" type="range" min="500" max="4000" step="100" /><span id="lead-value"></span></label>
+            <label>after <input id="tail" type="range" min="200" max="3000" step="100" /><span id="tail-value"></span></label>
+          </div>
+          <h3>How long a hit shows</h3>
+          <div class="tune">
+            <label>before <input id="hit-lead" type="range" min="0" max="300" step="10" /><span id="hit-lead-value"></span></label>
+            <label>after <input id="hit-tail" type="range" min="200" max="2000" step="50" /><span id="hit-tail-value"></span></label>
+          </div>
+        </details>
+
+        <h2 id="how-to">How to use it</h2>
         <ol>
           <li>Point it at the fight and press <b>START</b>. Hold the phone the way you want to film <b>before</b> you press it.</li>
           <li><b>Tap the picture</b> whenever you see something worth a second look. It keeps filming, and you can mark as often as you like.</li>
           <li>Press <b>REVIEW</b> when the fight is stopped.</li>
-          <li><b>Drag across the picture</b> to move through the moment — or switch the corner button to <b>Step</b>, and tap the left or right half of the picture to go back or forward one frame. The numbers switch between your marks. <b>✎</b> annotates the mark on screen: <b>tap the picture</b> where each hit landed — choose Red or Blue for each, drag to find the moment, <b>Undo</b> takes the last one back, and <b>Done</b> when you have them all. A dot on a number means that mark has hits, and the saved video shows each hit as a ring. <b>BACK</b> keeps this exchange and goes straight back to filming the next.</li>
+          <li><b>Drag across the picture</b> to move through the moment — or choose <b>Step</b> at the top of this screen, and tap the left or right half of the picture to go back or forward one frame. The numbers switch between your marks. <b>✎</b> annotates the mark on screen: <b>tap the picture</b> where each hit landed — choose Red or Blue for each, drag to find the moment, <b>Undo</b> takes the last one back, and <b>Done</b> when you have them all. A dot on a number means that mark has hits, and the saved video shows each hit as a ring. <b>BACK</b> keeps this exchange and goes straight back to filming the next.</li>
           <li>When the bout is over, press <b>END</b>. Every exchange is listed with its marks, and the ones you annotated are already ticked (all of them, if you annotated none). Tick or untick any you like — the one you last touched plays behind the list, at double speed — <b>✎</b> beside a mark annotates it from there; <b>Save cut</b> makes one short video of the whole bout, with a quick fade between each moment, and hands it to your phone. It records by playing them through, so it takes as long as they last. <b>Save raw</b> hands over the whole bout instead — every recording, untouched, with its marks and hits written down — to cut by hand or keep.</li>
         </ol>
 
@@ -831,7 +924,7 @@
         <h2>Ending a bout loses it</h2>
         <p>
           Nothing is kept once a bout ends — unless it was saved with <b>Save raw</b>:
-          <b>Open saved</b>, at the top of the start screen beside <b>Help</b>, opens that zip again, as it
+          <b>Open saved</b>, at the top of the start screen, opens that zip again, as it
           was left, to re-cut. On the summary, <b>BACK</b> carries on the same
           bout, and <b>Discard</b> throws all of it away, asking first. Once a
           video has been saved, <b>New bout</b> starts the next one.
@@ -839,8 +932,8 @@
 
         <h2>Something went wrong?</h2>
         <p>
-          <b>Report a problem</b>, then say what happened in a sentence. It opens from
-          <b>Settings &amp; diagnostics</b> below, or wherever you are by
+          <b>Report a problem</b>, then say what happened in a sentence. It is the
+          first button on this screen, or opens wherever you are by
           <b>pressing and holding</b> the version number (start screen), the time on
           the picture (review) or <b>The bout</b> (summary).
         </p>
@@ -871,34 +964,12 @@
           runs with no internet at all, like this one does.
         </p>
 
-        <button class="close" id="help-close">Close</button>
-        <button class="debug" id="info">Settings &amp; diagnostics</button>
+        <!-- For the afternoon something goes wrong, not for the afternoon it works. -->
+        <details id="diagnostics">
+          <summary>Diagnostics</summary>
+          <div id="diag-body"></div>
+        </details>
       </div>
-    </div>
-
-    <div id="diag" hidden>
-      <button class="close" id="diag-close">Close</button>
-      <button id="report-open">Report a problem</button>
-      <h2>how much to show either side of a mark</h2>
-      <div class="tune">
-        <label>before <input id="lead" type="range" min="500" max="4000" step="100" /><span id="lead-value"></span></label>
-        <label>after <input id="tail" type="range" min="200" max="3000" step="100" /><span id="tail-value"></span></label>
-      </div>
-      <h2>how long a hit shows</h2>
-      <div class="tune">
-        <label>before <input id="hit-lead" type="range" min="0" max="300" step="10" /><span id="hit-lead-value"></span></label>
-        <label>after <input id="hit-tail" type="range" min="200" max="2000" step="50" /><span id="hit-tail-value"></span></label>
-      </div>
-      <h2>moving through a moment</h2>
-      <div class="tune">
-        <label>on review
-          <select id="scrub-setting">
-            <option value="drag">Drag across the picture</option>
-            <option value="step">Step: tap left or right for a frame</option>
-          </select>
-        </label>
-      </div>
-      <div id="diag-body"></div>
     </div>
 
     <script type="module" src="solo.js"></script>

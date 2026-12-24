@@ -40,7 +40,7 @@ import { Seeker } from './app/render/seeker.js';
 import { endingMs, hitTally, reelFilename, reelLengthMs } from './app/render/reel.js';
 import { EventLog, issueUrl, reportText } from './app/report/report.js';
 
-const VERSION = '1.1.64';
+const VERSION = '1.1.65';
 
 const el = (id) => document.getElementById(id);
 
@@ -583,7 +583,7 @@ function watchShownFrame() {
   if (!clip.requestVideoFrameCallback) return;
   clip.requestVideoFrameCallback((_now, meta) => {
     shownMs = meta.mediaTime * 1000;
-    if (!el('diag').hidden) renderDiagnostics();
+    if (diagnosticsShowing()) renderDiagnostics();
   });
 }
 
@@ -706,7 +706,10 @@ function renderScrubMode() {
   const stepping = scrubMode === 'step';
   el('scrub-mode').textContent = stepping ? 'Step' : 'Drag';
   el('scrub-mode').classList.toggle('on', stepping);
-  el('scrub-setting').value = scrubMode;
+  for (const choice of el('scrub-flip').querySelectorAll('button')) {
+    choice.classList.toggle('on', choice.dataset['mode'] === scrubMode);
+  }
+  el('help').dataset['scrub'] = scrubMode;
   document.querySelector('.dragHint').textContent = stepping
     ? 'tap left or right for a frame — or drag'
     : 'drag anywhere to move through it';
@@ -1703,9 +1706,13 @@ function renderDiagnostics() {
           .join('\n')
       : 'none yet') +
     `\nplacing the marks by the <b>${usingCameraClock ? 'camera' : 'page'}</b> clock\n` +
-    (cameraClockRan
-      ? `<button id="diag-flip">use the ${markSource === 'camera' ? 'page' : 'camera'} clock instead</button>\n`
-      : 'the camera clock never ran on this device, so it is ignored\n') +
+    // Switching rebuilds the exchange from Capture's readings, which know
+    // nothing of hits: between bouts only, and this screen opens mid-bout too.
+    (!cameraClockRan
+      ? 'the camera clock never ran on this device, so it is ignored\n'
+      : bout
+        ? 'the clock can be switched between bouts\n'
+        : `<button id="diag-flip">use the ${markSource === 'camera' ? 'page' : 'camera'} clock instead</button>\n`) +
     `<h2>what this device has</h2>` +
     `MediaRecorder        ${!!window.MediaRecorder}\n` +
     `frame callbacks      ${!!preview.requestVideoFrameCallback}\n` +
@@ -1721,9 +1728,8 @@ function renderDiagnostics() {
     // The bout on screen is re-placed, not just the next one. Resolving is
     // cheap; re-filming is not.
     // Re-placing builds the exchange afresh from Capture's readings, which know
-    // nothing of hits. That is safe only because this panel is reached from
-    // idle, between bouts; were it ever reachable mid-bout, hits would need
-    // carrying across here.
+    // nothing of hits. Safe only because the button is offered only between
+    // bouts (see above); offered mid-bout, hits would need carrying across.
     const replaced = capture.usingClock(markSource);
     if (replaced && bout) bout = withExchangeReplaced(bout, replaced);
     if (replaced && exchange?.id === replaced.id) exchange = replaced;
@@ -1732,9 +1738,9 @@ function renderDiagnostics() {
   });
 }
 
-function showDiagnostics() {
-  renderDiagnostics();
-  el('diag').hidden = false;
+/** Diagnostics are folded away at the foot of Settings; drawn only when unfolded. */
+function diagnosticsShowing() {
+  return !el('help').hidden && el('diagnostics').open;
 }
 
 // ------------------------------------------------- getting it onto a phone
@@ -1803,7 +1809,9 @@ renderHitTiming();
 el('hit-lead').addEventListener('input', (event) => setHitTiming({ ...hitTiming, leadMs: Number(event.target.value) }));
 el('hit-tail').addEventListener('input', (event) => setHitTiming({ ...hitTiming, tailMs: Number(event.target.value) }));
 el('scrub-mode').addEventListener('click', () => setScrubMode(scrubMode === 'step' ? 'drag' : 'step'));
-el('scrub-setting').addEventListener('change', (event) => setScrubMode(event.target.value));
+for (const choice of el('scrub-flip').querySelectorAll('button')) {
+  choice.addEventListener('click', () => setScrubMode(choice.dataset['mode']));
+}
 el('open-saved').addEventListener('click', () => el('open-file').click());
 el('report-open').addEventListener('click', openReport);
 el('report-close').addEventListener('click', () => {
@@ -1823,9 +1831,8 @@ el('open-file').addEventListener('change', (event) => {
 el('saving-stop').addEventListener('click', closeSaving);
 el('saving-share').addEventListener('click', () => void shareReady());
 
-el('info').addEventListener('click', showDiagnostics);
-el('diag-close').addEventListener('click', () => {
-  el('diag').hidden = true;
+el('diagnostics').addEventListener('toggle', () => {
+  if (diagnosticsShowing()) renderDiagnostics();
 });
 
 for (const [input, get, set] of [

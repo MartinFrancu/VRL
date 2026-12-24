@@ -679,10 +679,9 @@ export async function openApp(browser, { url, shareSheet = false }) {
       }));
     },
 
-    /** Open "Report a problem" from Settings & diagnostics, by way of the help page. */
+    /** Open "Report a problem" from Settings, at the top of it. */
     async openReportFromSettings() {
       await page.locator('#help-open').click();
-      await page.locator('#info').click();
       await page.locator('#report-open').click();
       await page.waitForFunction(() => !document.getElementById('report').hidden);
     },
@@ -715,14 +714,10 @@ export async function openApp(browser, { url, shareSheet = false }) {
 
     /** The same choice, made in Settings instead. */
     chooseScrubInSettings: (value) =>
-      page.evaluate((value) => {
-        const choice = document.getElementById('scrub-setting');
-        choice.value = value;
-        choice.dispatchEvent(new Event('change'));
-      }, value),
+      page.evaluate((value) => document.querySelector(`#scrub-flip button[data-mode="${value}"]`).click(), value),
 
     /** What Settings says, whether or not it is open. */
-    scrubSetting: () => read(() => document.getElementById('scrub-setting').value),
+    scrubSetting: () => read(() => document.querySelector('#scrub-flip button.on')?.dataset.mode),
 
     /** Tap the black bar above the picture. */
     async tapBar() {

@@ -296,7 +296,7 @@ describe('getting a bout filmed', () => {
     expect(await app.page.evaluate(() => document.getElementById('sig-logo').naturalWidth)).toBeGreaterThan(0);
   });
 
-  /** Three buttons, one look: words, no icons; START's colours and lettering; START still round. */
+  /** Three buttons, one look: START's colours and lettering, START still round; Settings with its gear. */
   test('gives the start screen\'s buttons one look, START still round', async ({ onTestFinished }) => {
     const app = await freshApp(onTestFinished);
 
@@ -315,14 +315,107 @@ describe('getting a bout filmed', () => {
       })
     );
     const [open, help, start] = looks;
-    expect([open.text, help.text]).toEqual(['Open saved', 'Help']);
-    expect(open.icons + help.icons).toBe(0);
+    expect([open.text, help.text]).toEqual(['Open saved', '⚙ Settings']);
+    expect(open.icons).toBe(0);
     for (const button of [open, help]) {
       expect(button.background).toBe(start.background);
       expect(button.color).toBe(start.color);
       expect(button.font).toBe(start.font);
     }
     expect(start.round).toBe('50%');
+  });
+});
+
+/**
+ * Settings and help are one screen, opened by the gear wherever it is. In the
+ * order somebody needs them: reporting a problem, the one choice a referee
+ * makes, the sliders folded away, then how to use it, diagnostics last.
+ */
+describe('settings and help, on one screen', () => {
+  async function opened(onCleanup) {
+    const app = await freshApp(onCleanup);
+    await app.page.locator('#help-open').click();
+    await app.page.waitForFunction(() => !document.getElementById('help').hidden);
+    return app;
+  }
+
+  test('puts Report a problem first, then Drag or Step, then the sliders folded away, then the help', async ({
+    onTestFinished,
+  }) => {
+    const app = await opened(onTestFinished);
+
+    const order = await app.page.evaluate(() => {
+      const top = (selector) => document.querySelector(selector).getBoundingClientRect().top;
+      return {
+        report: top('#report-open'),
+        flip: top('#scrub-flip'),
+        more: top('#more-settings'),
+        howTo: top('#how-to'),
+        diagnostics: top('#diagnostics'),
+        moreOpen: document.getElementById('more-settings').open,
+        diagnosticsOpen: document.getElementById('diagnostics').open,
+        slidersShowing: document.getElementById('lead').checkVisibility(),
+      };
+    });
+    expect(order.report).toBeLessThan(order.flip);
+    expect(order.flip).toBeLessThan(order.more);
+    expect(order.more).toBeLessThan(order.howTo);
+    expect(order.howTo).toBeLessThan(order.diagnostics);
+    expect(order.moreOpen).toBe(false);
+    expect(order.diagnosticsOpen).toBe(false);
+    expect(order.slidersShowing).toBe(false);
+  });
+
+  test('opens the sliders on asking', async ({ onTestFinished }) => {
+    const app = await opened(onTestFinished);
+
+    await app.page.locator('#more-settings summary').click();
+
+    expect(await app.page.evaluate(() => document.getElementById('lead').checkVisibility())).toBe(true);
+  });
+
+  /** A switch of two, the chosen one lit, and a picture of what it does. */
+  test('switches between Drag and Step, showing what each does', async ({ onTestFinished }) => {
+    const app = await opened(onTestFinished);
+    const shown = () =>
+      app.page.evaluate(() => ({
+        on: document.querySelector('#scrub-flip button.on')?.dataset.mode,
+        drag: document.getElementById('scrub-drawn-drag').getBoundingClientRect().height > 0,
+        step: document.getElementById('scrub-drawn-step').getBoundingClientRect().height > 0,
+      }));
+    expect(await shown()).toEqual({ on: 'drag', drag: true, step: false });
+
+    await app.page.locator('#scrub-flip button[data-mode="step"]').click();
+
+    expect(await shown()).toEqual({ on: 'step', drag: false, step: true });
+    expect(await app.scrubMode()).toBe('Step');
+  });
+
+  test('opens Report a problem in one tap', async ({ onTestFinished }) => {
+    const app = await opened(onTestFinished);
+
+    await app.page.locator('#report-open').click();
+
+    expect(await app.reportShowing()).toBe(true);
+  });
+
+  /**
+   * Switching the clock the marks are placed by rebuilds the exchange without
+   * its hits — safe between bouts, not in the middle of one, and the screen is
+   * now reachable from the middle of one.
+   */
+  test('offers switching the marks\' clock only between bouts', async ({ onTestFinished }) => {
+    const app = await freshApp(onTestFinished);
+    await filmBout(app, 1);
+    await app.review();
+    await app.page.evaluate(() => {
+      document.getElementById('help').hidden = false;
+      document.getElementById('diagnostics').open = true;
+      document.getElementById('diagnostics').dispatchEvent(new Event('toggle'));
+    });
+
+    await app.page.waitForFunction(() => document.getElementById('diag-body').textContent.includes('clock'));
+    expect(await app.page.locator('#diag-flip').count()).toBe(0);
   });
 });
 

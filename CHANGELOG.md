@@ -8,6 +8,16 @@ One entry per chunk, newest first, marked with the chunk's own letter:
 
 See `.claude/skills/chunks/SKILL.md` for the agreement these letters come from.
 
+## 1.1.65
+
+- **D** — Settings and help are one screen, opened by **⚙ Settings** on the
+  start screen (the gear the review screen is getting too). In the order they
+  are needed: **Report a problem** first and big; **Drag | Step** as a switch,
+  with a drawing of what the chosen one does; the sliders folded away under
+  **More settings**, so nobody new lands on them; then how to use it; and
+  diagnostics, folded, last. The marks' clock can now be switched only between
+  bouts, since the screen opens mid-bout too and switching would drop the hits.
+
 ## 1.1.64
 
 - **D** — Filming says so at a glance: the clock sits on a pill of its own,
