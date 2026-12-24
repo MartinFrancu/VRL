@@ -707,10 +707,12 @@ export async function openApp(browser, { url, shareSheet = false }) {
     reportIssueUrl: () => read(() => document.getElementById('report-issue').href),
 
     /** Which way the review screen moves through a moment: 'Drag' or 'Step'. */
-    scrubMode: () => read(() => document.getElementById('scrub-mode').textContent.trim()),
+    scrubMode: () =>
+      read(() => (document.querySelector('#scrub-flip button.on')?.dataset.mode === 'step' ? 'Step' : 'Drag')),
 
-    /** The switch in the corner of the review picture. */
-    switchScrubMode: () => page.locator('#scrub-mode').click(),
+    /** Turn Drag to Step or back, with the switch in Settings, without opening it. */
+    switchScrubMode: () =>
+      page.evaluate(() => document.querySelector('#scrub-flip button:not(.on)').click()),
 
     /** The same choice, made in Settings instead. */
     chooseScrubInSettings: (value) =>

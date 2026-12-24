@@ -40,7 +40,7 @@ import { Seeker } from './app/render/seeker.js';
 import { endingMs, hitTally, reelFilename, reelLengthMs } from './app/render/reel.js';
 import { EventLog, issueUrl, reportText } from './app/report/report.js';
 
-const VERSION = '1.1.65';
+const VERSION = '1.1.66';
 
 const el = (id) => document.getElementById(id);
 
@@ -604,7 +604,7 @@ let draggingFromX = 0;
 let pressedAt = null;
 
 function onDragStart(event) {
-  // A button on the picture — the Drag/Step switch, the placing bar — is a
+  // A button on the picture — the placing bar's — is a
   // button, not the start of a drag.
   if (event.target.closest?.('button, #readout')) return;
   // Or the browser claims the gesture as a drag of its own — a selection, an
@@ -701,11 +701,9 @@ function setScrubMode(mode) {
   renderScrubMode();
 }
 
-/** The switch, the setting and the hint, all saying the same thing. */
+/** The switch in Settings, its drawing and the hint, all saying the same thing. */
 function renderScrubMode() {
   const stepping = scrubMode === 'step';
-  el('scrub-mode').textContent = stepping ? 'Step' : 'Drag';
-  el('scrub-mode').classList.toggle('on', stepping);
   for (const choice of el('scrub-flip').querySelectorAll('button')) {
     choice.classList.toggle('on', choice.dataset['mode'] === scrubMode);
   }
@@ -1784,10 +1782,13 @@ for (const id of ['hit-red', 'hit-blue', 'hit-undo', 'hit-done']) {
   el(id).addEventListener('pointerdown', (event) => event.stopPropagation());
 }
 
-el('help-open').addEventListener('click', () => {
+/** Settings and help: one screen, from the gear on the start screen or under the review picture. */
+function openSettings() {
   el('help').hidden = false;
   el('help').scrollTop = 0;
-});
+}
+el('help-open').addEventListener('click', openSettings);
+el('review-settings').addEventListener('click', openSettings);
 el('help-close').addEventListener('click', () => {
   el('help').hidden = true;
 });
@@ -1808,7 +1809,6 @@ renderScrubMode();
 renderHitTiming();
 el('hit-lead').addEventListener('input', (event) => setHitTiming({ ...hitTiming, leadMs: Number(event.target.value) }));
 el('hit-tail').addEventListener('input', (event) => setHitTiming({ ...hitTiming, tailMs: Number(event.target.value) }));
-el('scrub-mode').addEventListener('click', () => setScrubMode(scrubMode === 'step' ? 'drag' : 'step'));
 for (const choice of el('scrub-flip').querySelectorAll('button')) {
   choice.addEventListener('click', () => setScrubMode(choice.dataset['mode']));
 }

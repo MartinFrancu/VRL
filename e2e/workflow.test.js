@@ -633,14 +633,29 @@ describe('stepping frame by frame', () => {
     expect(await app.positionMs()).toBe(before);
   });
 
-  test('is the same choice in Settings as in the corner', async ({ onTestFinished }) => {
+  /** No switch on the picture: the gear under it opens Settings, where Drag and Step are. */
+  test('is chosen in Settings, by the gear under the picture', async ({ onTestFinished }) => {
     const app = await reviewing(onTestFinished);
+    expect(await app.page.locator('#scrub-mode').count()).toBe(0);
 
-    await app.chooseScrubInSettings('step');
-    expect(await app.scrubMode()).toBe('Step');
+    await app.page.locator('#review-settings').click();
+    await app.page.locator('#scrub-flip button[data-mode="step"]').click();
+    await app.page.locator('#help-close').click();
+    const start = await app.positionMs();
+    await app.tapPictureAt(0.8, 0.5);
+
+    expect(await app.positionMs()).toBeGreaterThan(start + 10);
+  });
+
+  /** What the picture does, said under it, for the mode it is in. */
+  test('says under the picture what a drag or a tap does', async ({ onTestFinished }) => {
+    const app = await reviewing(onTestFinished);
+    const hint = () => app.page.locator('.dragHint').textContent();
+    expect(await hint()).toMatch(/drag/);
 
     await app.switchScrubMode();
-    expect(await app.scrubSetting()).toBe('drag');
+
+    expect(await hint()).toMatch(/tap left or right/);
   });
 
   test('is remembered on the phone', async ({ onTestFinished }) => {
@@ -650,6 +665,72 @@ describe('stepping frame by frame', () => {
     await app.reload();
 
     expect(await app.scrubSetting()).toBe('step');
+  });
+});
+
+/**
+ * The review screen's buttons. The marks along the top, and BACK; what acts on
+ * the mark on screen — annotating — below the picture, beside the gear.
+ */
+describe('the review screen\'s buttons', () => {
+  async function reviewing(onCleanup) {
+    const app = await freshApp(onCleanup);
+    await filmBout(app, 2, { spacingMs: 900 });
+    await app.review();
+    return app;
+  }
+  const looks = (app, selector) =>
+    app.page.evaluate((selector) => {
+      const style = getComputedStyle(document.querySelector(selector));
+      return { background: style.backgroundColor, color: style.color, font: `${style.fontWeight} ${style.textTransform}` };
+    }, selector);
+  const accent = (app) =>
+    app.page.evaluate(() => {
+      const probe = document.createElement('i');
+      probe.style.color = 'var(--accent)';
+      document.body.append(probe);
+      const colour = getComputedStyle(probe).color;
+      probe.remove();
+      return colour;
+    });
+
+  test('fills the chosen mark in cyan, as every button to press is', async ({ onTestFinished }) => {
+    const app = await reviewing(onTestFinished);
+
+    expect((await looks(app, '#tabs button.on')).background).toBe(await accent(app));
+    expect((await looks(app, '#tabs button:not(.on)')).background).not.toBe(await accent(app));
+  });
+
+  /** BACK is not a warning — it keeps the exchange — so it looks like the others. */
+  test('dresses BACK as the other buttons are, not in red', async ({ onTestFinished }) => {
+    const app = await reviewing(onTestFinished);
+
+    const back = await looks(app, '#toRecord');
+    expect(back.font).toBe('700 uppercase');
+    expect(back.color).toBe((await looks(app, '#tabs button:not(.on)')).color);
+  });
+
+  test('puts the pencil and the gear in a bar under the picture', async ({ onTestFinished }) => {
+    const app = await reviewing(onTestFinished);
+
+    const stage = await app.boxOf('stage');
+    for (const id of ['annotate', 'review-settings']) {
+      const box = await app.boxOf(id);
+      expect(box.top).toBeGreaterThanOrEqual(stage.top + stage.height - 1);
+    }
+    expect(await app.page.locator('#annotate').textContent()).toContain('✎');
+  });
+
+  /** The same gear as the start screen's, opening the same screen. */
+  test('opens Settings from the gear, the same gear as on the start screen', async ({ onTestFinished }) => {
+    const app = await reviewing(onTestFinished);
+    const gear = (id) => app.page.evaluate((id) => document.getElementById(id).textContent.replace(/[^⚙]/g, ''), id);
+    expect(await gear('review-settings')).toBe('⚙');
+    expect(await gear('help-open')).toBe('⚙');
+
+    await app.page.locator('#review-settings').click();
+
+    expect(await app.page.evaluate(() => !document.getElementById('help').hidden)).toBe(true);
   });
 });
 

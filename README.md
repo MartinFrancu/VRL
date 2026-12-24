@@ -44,15 +44,14 @@ goes. Taps still mark through it.
   so the grey also tells you whether you have
 - **END** — the bout is over: on to the summary
 
-**Review** — the numbered marks along the top, and the picture. **Drag your
-thumb across the picture** to move through the moment; the full width is the
-whole window, which works out finer than one frame per pixel. Or switch the
-button in the picture's corner from **Drag** to **Step**: a tap on the left half
-then goes back one frame, on the right half forward one (dragging still works).
-The same switch, with a picture of what each does, is at the top of
-**⚙ Settings**, and the phone remembers it. Each mark shows
+**Review** — the numbered marks along the top with **BACK**, the picture, and
+under it **✎ Hits** and **⚙**. **Drag your thumb across the picture** to move
+through the moment; the full width is the whole window, which works out finer
+than one frame per pixel. Or choose **Step** in **⚙ Settings** — the switch at
+its top shows what each does: a tap on the left half then goes back one frame,
+on the right half forward one (dragging still works). The phone remembers it. Each mark shows
 about a second and a half before it and a second after — adjustable under
-**More settings** in **⚙ Settings**. **✎** annotates the mark on screen: **tap the
+**More settings** in **⚙ Settings**. **✎ Hits** annotates the mark on screen: **tap the
 picture where each hit landed**. A bar offers Red or Blue for each hit, Undo
 for the last one, and Done. Drag to find the frame first; the hit goes in at
 the moment on screen, and shows over the picture as a ring in the fighter's

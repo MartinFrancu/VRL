@@ -361,23 +361,29 @@
         padding: 12px 0;
         scroll-snap-align: start;
       }
-      #tabs button.on { border-color: var(--accent); color: var(--accent); }
+      #tabs button.on { background: var(--accent); border-color: var(--accent); color: #06232a; }
       /* A mark with hits: a dot in the corner of its tab. */
       #tabs button { position: relative; }
       #tabs button.annotated::after {
         content: ''; position: absolute; top: 6px; right: 6px; width: 7px; height: 7px;
         border-radius: 50%; background: var(--warm);
       }
-      /* The pencil. Lit while the annotating bar is open. */
-      #annotate { font-size: 20px; padding: 8px 12px; flex: none; line-height: 1; }
-      #annotate.on { border-color: var(--accent); color: var(--accent); }
+      /* Under the picture: annotating the mark on screen, and the gear. In the
+         lettering every button has; the pencil lit while annotating. */
+      #review-bar { display: flex; gap: 10px; padding: 10px 12px 12px; flex: none; }
+      #review-bar button { font-size: 17px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; padding: 14px 0; }
+      #annotate { flex: 1; }
+      #annotate b { font-weight: 400; margin-right: 4px; }
+      #annotate.on { background: var(--accent); border-color: var(--accent); color: #06232a; }
+      #review-settings { width: 64px; flex: none; font-size: 28px; line-height: 1; padding: 0; }
 
       /* A mark's hits on the summary: one dot each, in the fighter's colour. */
       #picks .hits { display: inline-flex; gap: 4px; }
       #picks .hits i { width: 10px; height: 10px; border-radius: 50%; }
       #picks .hits i.red { background: var(--red); }
       #picks .hits i.blue { background: var(--blue); }
-      #toRecord { font-size: 13px; padding: 12px 10px; flex: none; border-color: var(--mark); color: var(--mark); }
+      /* Not a warning — BACK keeps the exchange — so dressed as the rest. */
+      #toRecord { font-size: 15px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; padding: 12px 14px; flex: none; }
 
       /* The saving overlay: the same box as the discard question. */
       #saving { position: fixed; inset: 0; z-index: 30; display: grid; place-content: center;
@@ -389,24 +395,19 @@
       /* Over the footage rather than beside it: it costs no room there. */
       #readout {
         position: absolute;
-        top: 8px;
-        right: 10px;
+        top: 12px;
+        right: 12px;
         font-family: ui-monospace, Menlo, monospace;
         font-variant-numeric: tabular-nums;
-        font-size: 13px;
-        padding: 3px 7px;
-        border-radius: 6px;
-        background: rgba(0, 0, 0, 0.55);
+        font-size: 18px;
+        font-weight: 700;
+        padding: 6px 12px;
+        border-radius: 999px;
+        background: rgba(0, 0, 0, 0.6);
         color: var(--ink);
       }
 
       /* Drag or Step, in the corner the readout does not use. */
-      #scrub-mode {
-        position: absolute; top: 8px; left: 10px; z-index: 2;
-        font-size: 13px; padding: 3px 9px; border-radius: 6px;
-        background: rgba(0, 0, 0, 0.55); color: var(--ink); border: 1px solid var(--faded);
-      }
-      #scrub-mode.on { border-color: var(--accent); color: var(--accent); }
 
       /* Where in the window the footage is, without spending a row on saying so. */
       #progress { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(255, 255, 255, 0.14); }
@@ -454,11 +455,11 @@
         position: absolute;
         left: 0;
         right: 0;
-        bottom: 12px;
+        bottom: 18px;
         margin: 0;
         text-align: center;
-        font-size: 13px;
-        color: rgba(255, 255, 255, 0.7);
+        font-size: 17px;
+        color: #fff;
         text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
         pointer-events: none;
       }
@@ -735,7 +736,6 @@
     <section id="review">
       <nav id="topbar">
         <div id="tabs"></div>
-        <button id="annotate" title="Annotate this mark: tap where the hits landed" aria-label="Annotate">✎</button>
         <button id="toRecord">BACK</button>
       </nav>
 
@@ -745,8 +745,6 @@
              the saved video. Touches pass straight through it to the stage. -->
         <canvas id="hit-layer"></canvas>
         <span id="readout">+0.00s</span>
-        <!-- Drag, or Step: taps on the left and right halves go a frame back and forward. -->
-        <button id="scrub-mode" title="Drag across the picture, or Step: tap left or right for a frame">Drag</button>
         <p class="dragHint">drag anywhere to move through it</p>
         <div id="shortfall"></div>
         <div id="progress"><i></i></div>
@@ -760,6 +758,13 @@
             <button id="hit-done">Done</button>
           </div>
         </div>
+      </div>
+
+      <!-- What acts on the mark on screen, apart from the marks themselves:
+           annotating it, and the gear — Settings, where Drag and Step are. -->
+      <div id="review-bar">
+        <button id="annotate" title="Annotate this mark: tap where the hits landed" aria-label="Annotate"><b aria-hidden="true">✎</b> Hits</button>
+        <button id="review-settings" title="Settings and how to use it" aria-label="Settings">⚙</button>
       </div>
 
       <!-- Where the saved video is drawn while it records. Never shown: it is
@@ -910,7 +915,7 @@
           <li>Point it at the fight and press <b>START</b>. Hold the phone the way you want to film <b>before</b> you press it.</li>
           <li><b>Tap the picture</b> whenever you see something worth a second look. It keeps filming, and you can mark as often as you like.</li>
           <li>Press <b>REVIEW</b> when the fight is stopped.</li>
-          <li><b>Drag across the picture</b> to move through the moment — or choose <b>Step</b> at the top of this screen, and tap the left or right half of the picture to go back or forward one frame. The numbers switch between your marks. <b>✎</b> annotates the mark on screen: <b>tap the picture</b> where each hit landed — choose Red or Blue for each, drag to find the moment, <b>Undo</b> takes the last one back, and <b>Done</b> when you have them all. A dot on a number means that mark has hits, and the saved video shows each hit as a ring. <b>BACK</b> keeps this exchange and goes straight back to filming the next.</li>
+          <li><b>Drag across the picture</b> to move through the moment — or choose <b>Step</b> at the top of this screen (<b>⚙</b> under the picture opens it), and tap the left or right half of the picture to go back or forward one frame. The numbers switch between your marks. <b>✎ Hits</b>, under the picture, annotates the mark on screen: <b>tap the picture</b> where each hit landed — choose Red or Blue for each, drag to find the moment, <b>Undo</b> takes the last one back, and <b>Done</b> when you have them all. A dot on a number means that mark has hits, and the saved video shows each hit as a ring. <b>BACK</b> keeps this exchange and goes straight back to filming the next.</li>
           <li>When the bout is over, press <b>END</b>. Every exchange is listed with its marks, and the ones you annotated are already ticked (all of them, if you annotated none). Tick or untick any you like — the one you last touched plays behind the list, at double speed — <b>✎</b> beside a mark annotates it from there; <b>Save cut</b> makes one short video of the whole bout, with a quick fade between each moment, and hands it to your phone. It records by playing them through, so it takes as long as they last. <b>Save raw</b> hands over the whole bout instead — every recording, untouched, with its marks and hits written down — to cut by hand or keep.</li>
         </ol>
 

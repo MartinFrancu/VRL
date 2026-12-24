@@ -8,6 +8,17 @@ One entry per chunk, newest first, marked with the chunk's own letter:
 
 See `.claude/skills/chunks/SKILL.md` for the agreement these letters come from.
 
+## 1.1.66
+
+- **D** — The review screen in the same dress as the rest. The chosen mark is
+  filled cyan; BACK is plain, not red — it keeps the exchange, it is no
+  warning. Annotating (**✎ Hits**) moves under the picture, apart from the
+  marks it is not one of, beside **⚙**, which opens Settings — the same gear,
+  the same screen, as on the start screen. The Drag/Step switch leaves the
+  corner of the picture for Settings, where its drawing says what each does;
+  the line under the picture still says what a drag or a tap does now. The
+  time on the picture is bigger, on a pill.
+
 ## 1.1.65
 
 - **D** — Settings and help are one screen, opened by **⚙ Settings** on the
