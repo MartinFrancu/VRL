@@ -16,7 +16,7 @@ Then **Share → Add to Home Screen**, and open it from that icon rather than fr
 the browser: that is where it runs full screen, and where it works **with no
 signal at all**. A sports hall's internet is not something to depend on.
 
-To put it on somebody else's phone, open **⚙ Settings** on the first screen —
+To put it on somebody else's phone, open **Settings** on the first screen —
 there is a QR near the bottom. They point their camera at it. Their phone needs a signal
 for that one load and never again.
 
@@ -26,7 +26,7 @@ A **bout** is the whole fight. It is filmed in **exchanges**: film until the
 fight is stopped, look at what you marked, carry on.
 
 **Idle** — pointed at the fight, not recording. One button, round, in the middle
-of the picture: **START**. Hold the phone the way you mean to film *before* you
+of the picture: **Start**. Hold the phone the way you mean to film *before* you
 press it.
 
 **Filming** — **tap the picture** whenever you see something worth a second
@@ -40,18 +40,18 @@ and a huge red **!** over a turning phone covers the picture: the recording
 keeps the shape it started in, so the rest is coming out sideways. Turn it back and the warning
 goes. Taps still mark through it.
 
-- **REVIEW** — when the fight is stopped. Grey until you have marked something,
+- **Review** — when the fight is stopped. Grey until you have marked something,
   so the grey also tells you whether you have
-- **END** — the bout is over: on to the summary
+- **End** — the bout is over: on to the summary
 
-**Review** — the numbered marks along the top with **BACK**, the picture, and
-under it **✎ Hits** and **⚙**. **Drag your thumb across the picture** to move
+**Review** — the numbered marks along the top with **Back**, the picture, and
+under it **Hits** and **Settings**. **Drag your thumb across the picture** to move
 through the moment; the full width is the whole window, which works out finer
-than one frame per pixel. Or choose **Step** in **⚙ Settings** — the switch at
+than one frame per pixel. Or choose **Step** in **Settings** — the switch at
 its top shows what each does: a tap on the left half then goes back one frame,
 on the right half forward one (dragging still works). The phone remembers it. Each mark shows
 about a second and a half before it and a second after — adjustable under
-**More settings** in **⚙ Settings**. **✎ Hits** annotates the mark on screen: **tap the
+**More settings** in **Settings**. **Hits** annotates the mark on screen: **tap the
 picture where each hit landed**. A bar offers Red or Blue for each hit, Undo
 for the last one, and Done. Drag to find the frame first; the hit goes in at
 the moment on screen, and shows over the picture as a ring in the fighter's
@@ -60,12 +60,12 @@ fades over the half-second after; both adjustable under **More settings**, and
 kept on the phone. Any number of hits per mark. A dot on a mark's number means it has
 hits, and the saved video shows every hit the same way, at the spot and the
 moment it was placed.
-**BACK** keeps this exchange and goes straight back to filming the next.
+**Back** keeps this exchange and goes straight back to filming the next.
 
-**Summary** — reached by END. Every exchange of the bout, each with its marks
+**Summary** — reached by **End**. Every exchange of the bout, each with its marks
 and a dot for each hit on them. The annotated marks start ticked, since they
-are the ones that matter — or all of them, if nothing was annotated. **✎**
-beside a mark opens it on the review screen to annotate, and BACK or Done
+are the ones that matter — or all of them, if nothing was annotated. **Hits**
+beside a mark opens it on the review screen to annotate, and Back or Done
 comes back with the ticks as they were and that mark ticked; tick or untick any others; whichever mark was last
 ticked or unticked loops behind the list at double speed, with its hits, so
 you can see what you are choosing. **Save cut** makes one short video of the whole bout — the ticked
@@ -85,7 +85,7 @@ their side and x/y, ticks, the title, the window, when it was filmed) and
 clock) beside them: to cut by hand in an editor, or keep — and to open again:
 **Open saved**, at the top of the start screen beside **Help**, picks such a zip and puts the bout
 back on the summary as it was saved (ticks, hits, title, window), to re-cut,
-annotate, save again, or carry on filming into. **BACK**
+annotate, save again, or carry on filming into. **Back**
 carries on the same bout, and **Discard** throws it away, asking first. Once a
 video has been handed over, the panel says **✓ Saved** (after a share) or
 **✓ Download started** (after Download — look in Downloads, or the phone's
@@ -102,11 +102,11 @@ marks appears twice.
 ## Things worth knowing before an event
 
 **Turn the phone before you start.** The recording keeps the shape it had the
-moment you pressed START. Turning the phone while filming will not change it —
+moment you pressed Start. Turning the phone while filming will not change it —
 the footage just comes back the wrong way round.
 
-**Leaving a bout loses it.** BACK from review starts a new bout immediately, and
-the marks you were looking at are gone with no warning. END discards too, but
+**Leaving a bout loses it.** **Back** from review starts a new bout immediately, and
+the marks you were looking at are gone with no warning. **End** discards too, but
 asks first when there are marks you have not seen.
 
 **Nothing is saved and nothing is uploaded.** The footage never leaves the
@@ -120,7 +120,7 @@ orientation. The camera is fixed once a bout starts; the layout still turns.
 
 ## Reporting a problem
 
-**Report a problem**, the first button in **⚙ Settings**, or by pressing and
+**Report a problem**, the first button in **Settings**, or by pressing and
 holding the version number (start screen), the time on the picture (review) or
 **The bout** (summary). Say what happened in a sentence; the app adds its
 version, the phone, what it did in the last two minutes, and the bout's marks

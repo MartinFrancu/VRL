@@ -8,6 +8,17 @@ One entry per chunk, newest first, marked with the chunk's own letter:
 
 See `.claude/skills/chunks/SKILL.md` for the agreement these letters come from.
 
+## 1.1.69
+
+- **D** — One kind of button, everywhere: filled cyan, bold, a word on it and
+  no icon, with only its first letter a capital — Start, Review, End, Back,
+  Hits, Settings, Save cut. The gear and the pencil are words now (Settings,
+  Hits), on the start screen, under the review picture and beside each mark on
+  the summary. Only three look otherwise: in a choice — the marks' numbers,
+  Drag | Step, Red | Blue — what is not chosen is dark, and a side chosen is in
+  its fighter's colour; both Discard buttons are red; and what cannot be
+  pressed yet is faded.
+
 ## 1.1.68
 
 - **D** — Marks are placed by the camera's own frame clock, which runs with the

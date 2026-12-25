@@ -46,7 +46,7 @@ describe('getting a bout filmed', () => {
     const app = await freshApp(onTestFinished);
 
     expect(await app.screen()).toBe('idle');
-    expect(await app.note()).toBe('Point it at the fight, then press START.');
+    expect(await app.note()).toBe('Point it at the fight, then press Start.');
     expect(app.faults).toEqual([]);
   });
 
@@ -131,14 +131,14 @@ describe('getting a bout filmed', () => {
     expect(await app.tapHintShowing()).toBe(false);
   });
 
-  /** REVIEW and END in the start screen's lettering; REVIEW in its cyan once there is something to review. */
-  test('dresses REVIEW as the button to press once there is a mark', async ({ onTestFinished }) => {
+  /** Review and End in the start screen's lettering; Review faded until there is something to review. */
+  test('fades Review until there is a mark, then shows it as every button is', async ({ onTestFinished }) => {
     const app = await freshApp(onTestFinished);
     await app.start();
     const look = (id) =>
       app.page.evaluate((id) => {
         const style = getComputedStyle(document.getElementById(id));
-        return { background: style.backgroundColor, font: `${style.fontWeight} ${style.textTransform}` };
+        return { background: style.backgroundColor, font: `${style.fontWeight} ${style.textTransform}`, faded: style.opacity !== '1' };
       }, id);
     const accent = await app.page.evaluate(() => {
       const probe = document.createElement('i');
@@ -148,12 +148,12 @@ describe('getting a bout filmed', () => {
       probe.remove();
       return colour;
     });
-    expect((await look('toReview')).background).not.toBe(accent);
+    expect((await look('toReview')).faded).toBe(true);
 
     await app.mark();
 
-    expect(await look('toReview')).toEqual({ background: accent, font: '700 uppercase' });
-    expect((await look('end')).font).toBe('700 uppercase');
+    expect(await look('toReview')).toEqual({ background: accent, font: '700 none', faded: false });
+    expect((await look('end')).font).toBe('700 none');
   });
 
   /**
@@ -315,7 +315,7 @@ describe('getting a bout filmed', () => {
       })
     );
     const [open, help, start] = looks;
-    expect([open.text, help.text]).toEqual(['Open saved', '⚙ Settings']);
+    expect([open.text, help.text]).toEqual(['Open saved', 'Settings']);
     expect(open.icons).toBe(0);
     for (const button of [open, help]) {
       expect(button.background).toBe(start.background);
@@ -762,8 +762,8 @@ describe('the review screen\'s buttons', () => {
     const app = await reviewing(onTestFinished);
 
     const back = await looks(app, '#toRecord');
-    expect(back.font).toBe('700 uppercase');
-    expect(back.color).toBe((await looks(app, '#tabs button:not(.on)')).color);
+    expect(back.font).toBe('700 none');
+    expect(back.background).toBe(await accent(app));
   });
 
   test('puts the pencil and the gear in a bar under the picture', async ({ onTestFinished }) => {
@@ -774,19 +774,109 @@ describe('the review screen\'s buttons', () => {
       const box = await app.boxOf(id);
       expect(box.top).toBeGreaterThanOrEqual(stage.top + stage.height - 1);
     }
-    expect(await app.page.locator('#annotate').textContent()).toContain('✎');
+    expect(await app.page.locator('#annotate').textContent()).toBe('Hits');
   });
 
-  /** The same gear as the start screen's, opening the same screen. */
-  test('opens Settings from the gear, the same gear as on the start screen', async ({ onTestFinished }) => {
+  /** Called Settings, as on the start screen, and opening the same screen. */
+  test('opens Settings from the button of that name, as on the start screen', async ({ onTestFinished }) => {
     const app = await reviewing(onTestFinished);
-    const gear = (id) => app.page.evaluate((id) => document.getElementById(id).textContent.replace(/[^⚙]/g, ''), id);
-    expect(await gear('review-settings')).toBe('⚙');
-    expect(await gear('help-open')).toBe('⚙');
+    expect(await app.page.locator('#review-settings').textContent()).toBe('Settings');
+    expect(await app.page.locator('#help-open').textContent()).toBe('Settings');
 
     await app.page.locator('#review-settings').click();
 
     expect(await app.page.evaluate(() => !document.getElementById('help').hidden)).toBe(true);
+  });
+});
+
+/**
+ * One kind of button, everywhere: cyan, in the same lettering, with a word on
+ * it and no icon, the first letter a capital and no more. A choice lights only
+ * what is chosen; Discard is red; what cannot be pressed yet is faded.
+ */
+describe('one kind of button', () => {
+  const showing = (app) =>
+    app.page.evaluate(() => {
+      const probe = document.createElement('i');
+      probe.style.color = 'var(--accent)';
+      document.body.append(probe);
+      const accent = getComputedStyle(probe).color;
+      probe.remove();
+      return [...document.querySelectorAll('button, a.button')]
+        .filter((button) => button.checkVisibility() && button.getBoundingClientRect().width > 0)
+        .map((button) => {
+          const style = getComputedStyle(button);
+          return {
+            id: button.id || button.className || button.textContent,
+            text: button.textContent.trim(),
+            transform: style.textTransform,
+            weight: style.fontWeight,
+            cyan: style.backgroundColor === accent,
+            choice: !!button.closest('#tabs, .flip, #placing .row') && button.matches('#tabs button, .flip button, .side-pick'),
+            on: button.classList.contains('on'),
+            red: button.matches('.danger, #export-discard'),
+            side: button.matches('.side-pick'),
+            disabled: button.disabled,
+          };
+        });
+    });
+  async function expectOneKind(app, where) {
+    const buttons = await showing(app);
+    expect(buttons.length, where).toBeGreaterThan(0);
+    for (const button of buttons) {
+      const at = `${where}: ${button.id} "${button.text}"`;
+      expect(button.text, at).toMatch(/^(\d+|[A-Z][a-z]*( [a-z]+)*)$/);
+      expect(button.transform, at).toBe('none');
+      expect(button.weight, at).toBe('700');
+      // A fighter's side lit in the fighter's colour; Discard red; the rest cyan.
+      const stands = !button.disabled && !(button.choice && !button.on) && !button.red && !button.side;
+      if (stands) expect(button.cyan, at).toBe(true);
+    }
+  }
+
+  test('on the start screen, filming, reviewing and annotating', async ({ onTestFinished }) => {
+    const app = await freshApp(onTestFinished);
+    await expectOneKind(app, 'start');
+    await app.start();
+    await app.mark();
+    await expectOneKind(app, 'filming');
+    await app.mark();
+    await app.review();
+    await expectOneKind(app, 'review');
+    await app.page.locator('#annotate').click();
+    await expectOneKind(app, 'annotating');
+  });
+
+  test('in Settings, on the summary and when asked about discarding', async ({ onTestFinished }) => {
+    const app = await freshApp(onTestFinished);
+    await app.page.locator('#help-open').click();
+    await expectOneKind(app, 'settings');
+    await app.page.locator('#help-close').click();
+    await filmBout(app, 2);
+    await app.openSummary();
+    await expectOneKind(app, 'summary');
+    await app.page.locator('#export-discard').click();
+    await expectOneKind(app, 'discarding');
+  });
+
+  /** Discarding loses the bout: the one button in red. */
+  test('dresses Discard in red, on the summary and when asked again', async ({ onTestFinished }) => {
+    const app = await freshApp(onTestFinished);
+    await filmBout(app, 1);
+    await app.openSummary();
+    const red = (id) => app.page.evaluate((id) => getComputedStyle(document.getElementById(id)).backgroundColor, id);
+    const mark = await app.page.evaluate(() => {
+      const probe = document.createElement('i');
+      probe.style.color = 'var(--mark)';
+      document.body.append(probe);
+      const colour = getComputedStyle(probe).color;
+      probe.remove();
+      return colour;
+    });
+
+    expect(await red('export-discard')).toBe(mark);
+    await app.page.locator('#export-discard').click();
+    expect(await red('confirm-end')).toBe(mark);
   });
 });
 
@@ -884,7 +974,7 @@ describe('moving between the modes', () => {
     expect(await app.markCount()).toBe(0);
     expect(await app.elapsed()).toBe('0:00');
     expect(await app.reviewOffered()).toBe(false);
-    expect(await app.note()).toBe('Point it at the fight, then press START.');
+    expect(await app.note()).toBe('Point it at the fight, then press Start.');
 
     // And the next bout starts clean rather than inheriting the last one.
     await filmBout(app, 1);

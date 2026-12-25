@@ -40,7 +40,7 @@ import { Seeker } from './app/render/seeker.js';
 import { endingMs, hitTally, reelFilename, reelLengthMs } from './app/render/reel.js';
 import { EventLog, issueUrl, reportText } from './app/report/report.js';
 
-const VERSION = '1.1.68';
+const VERSION = '1.1.69';
 
 const el = (id) => document.getElementById(id);
 
@@ -445,7 +445,7 @@ function endBout() {
   el('export-title').value = '';
   el('toReview').disabled = true;
   el('elapsed').textContent = '0:00';
-  el('live-note').textContent = 'Point it at the fight, then press START.';
+  el('live-note').textContent = 'Point it at the fight, then press Start.';
   renderDots();
   renderTapHint();
   screenIs('idle');
@@ -918,7 +918,7 @@ async function openSaved(file) {
       el(`${input}-value`).textContent = `${(value / 1000).toFixed(1)}s`;
     }
     el('export-title').value = loaded.title;
-    note.textContent = 'Point it at the fight, then press START.';
+    note.textContent = 'Point it at the fight, then press Start.';
     selection = selectionOf(bout, loaded.chosen);
     trace('opened saved bout', `${bout.exchanges.length} exchanges`);
     folded.clear();
@@ -1059,7 +1059,7 @@ function renderPicks() {
       // tick or untick the box.
       const edit = document.createElement('button');
       edit.className = 'edit';
-      edit.textContent = '✎';
+      edit.textContent = 'Hits';
       edit.title = 'Annotate this mark';
       edit.dataset['exchange'] = String(exchangeIndex + 1);
       edit.dataset['mark'] = String(markIndex + 1);
