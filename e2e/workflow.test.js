@@ -400,13 +400,13 @@ describe('settings and help, on one screen', () => {
   });
 
   /**
-   * Switching the clock the marks are placed by rebuilds the exchange without
-   * its hits — safe between bouts, not in the middle of one, and the screen is
-   * now reachable from the middle of one.
+   * Marks go by the camera's own frame clock, which runs with the footage,
+   * wherever it runs — the page's clock only where it does not (an iPhone's
+   * reads zero, and the guard in clock.ts notices). No switch: nothing to choose.
    */
-  test('offers switching the marks\' clock only between bouts', async ({ onTestFinished }) => {
+  test('places the marks by the camera\'s clock where it runs, with no switch', async ({ onTestFinished }) => {
     const app = await freshApp(onTestFinished);
-    await filmBout(app, 1);
+    await filmBout(app, 2);
     await app.review();
     await app.page.evaluate(() => {
       document.getElementById('help').hidden = false;
@@ -415,7 +415,14 @@ describe('settings and help, on one screen', () => {
     });
 
     await app.page.waitForFunction(() => document.getElementById('diag-body').textContent.includes('clock'));
+    expect(await app.page.locator('#diag-body').textContent()).toContain('placing the marks by the camera clock');
     expect(await app.page.locator('#diag-flip').count()).toBe(0);
+    // And they still land where they were made: each tab opens on its mark.
+    await app.page.locator('#help-close').click();
+    for (const index of [0, 1]) {
+      await app.selectTab(index);
+      expect(await app.readout()).toBe('+0.00s');
+    }
   });
 });
 

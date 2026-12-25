@@ -40,7 +40,7 @@ import { Seeker } from './app/render/seeker.js';
 import { endingMs, hitTally, reelFilename, reelLengthMs } from './app/render/reel.js';
 import { EventLog, issueUrl, reportText } from './app/report/report.js';
 
-const VERSION = '1.1.67';
+const VERSION = '1.1.68';
 
 const el = (id) => document.getElementById(id);
 
@@ -92,16 +92,14 @@ let leadMs = 1500;
 let tailMs = 1000;
 
 /**
- * Which clock places the marks: the page's, or the camera's own.
- *
- * The page's by default, because it is the one that is always there. The
- * camera's is the more accurate of the two where it runs, but it is not offered
- * for a live stream everywhere — and where it is not, it reads zero rather than
- * reading as absent, which put every mark of a bout at the same instant and
- * showed the first one under every tab. The guard lives in `clock.ts`; this is
- * just the preference, switchable from the diagnostics panel.
+ * Which clock places the marks: the camera's own, which runs with the footage
+ * and so is the more accurate of the two — wherever it runs. It is not offered
+ * for a live stream everywhere, and where it is not it reads zero rather than
+ * reading as absent, which once put every mark of a bout at the same instant
+ * and showed the first one under every tab. The guard in `clock.ts` notices,
+ * and falls back to the page's clock; both are still recorded for every tap.
  */
-let markSource = 'wall';
+const markSource = 'camera';
 
 /** The media time of the frame currently on screen. */
 let shownMs = null;
@@ -1709,13 +1707,7 @@ function renderDiagnostics() {
           .join('\n')
       : 'none yet') +
     `\nplacing the marks by the <b>${usingCameraClock ? 'camera' : 'page'}</b> clock\n` +
-    // Switching rebuilds the exchange from Capture's readings, which know
-    // nothing of hits: between bouts only, and this screen opens mid-bout too.
-    (!cameraClockRan
-      ? 'the camera clock never ran on this device, so it is ignored\n'
-      : bout
-        ? 'the clock can be switched between bouts\n'
-        : `<button id="diag-flip">use the ${markSource === 'camera' ? 'page' : 'camera'} clock instead</button>\n`) +
+    (cameraClockRan ? '' : 'the camera clock never ran on this device, so it is ignored\n') +
     `<h2>what this device has</h2>` +
     `MediaRecorder        ${!!window.MediaRecorder}\n` +
     `frame callbacks      ${!!preview.requestVideoFrameCallback}\n` +
@@ -1726,19 +1718,6 @@ function renderDiagnostics() {
     `can share a file     ${!!navigator.canShare}\n` +
     `ManagedMediaSource   ${!!window.ManagedMediaSource}\n`;
 
-  el('diag-flip')?.addEventListener('click', () => {
-    markSource = markSource === 'camera' ? 'wall' : 'camera';
-    // The bout on screen is re-placed, not just the next one. Resolving is
-    // cheap; re-filming is not.
-    // Re-placing builds the exchange afresh from Capture's readings, which know
-    // nothing of hits. Safe only because the button is offered only between
-    // bouts (see above); offered mid-bout, hits would need carrying across.
-    const replaced = capture.usingClock(markSource);
-    if (replaced && bout) bout = withExchangeReplaced(bout, replaced);
-    if (replaced && exchange?.id === replaced.id) exchange = replaced;
-    if (document.body.dataset['screen'] === 'review') select(current);
-    renderDiagnostics();
-  });
 }
 
 /** Diagnostics are folded away at the foot of Settings; drawn only when unfolded. */

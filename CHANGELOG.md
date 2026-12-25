@@ -8,6 +8,14 @@ One entry per chunk, newest first, marked with the chunk's own letter:
 
 See `.claude/skills/chunks/SKILL.md` for the agreement these letters come from.
 
+## 1.1.68
+
+- **D** — Marks are placed by the camera's own frame clock, which runs with the
+  footage, instead of the page's. Where a phone does not run it — an iPhone's
+  reads zero — the guard that already noticed falls back to the page's clock,
+  as before. Both are still recorded for every tap. The switch between them in
+  Diagnostics is gone: there is nothing to choose.
+
 ## 1.1.67
 
 - **D** — Choosing Drag or Step in Settings is shown on the picture as Settings
