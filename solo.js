@@ -40,7 +40,7 @@ import { Seeker } from './app/render/seeker.js';
 import { endingMs, hitTally, reelFilename, reelLengthMs } from './app/render/reel.js';
 import { EventLog, issueUrl, reportText } from './app/report/report.js';
 
-const VERSION = '1.1.74';
+const VERSION = '1.1.75';
 
 const el = (id) => document.getElementById(id);
 
@@ -1187,7 +1187,28 @@ let saving = null;
 function showSavingProgress(doneMs, totalMs) {
   const through = totalMs > 0 ? Math.min(1, doneMs / totalMs) : 0;
   el('saving-bar').firstElementChild.style.width = `${Math.round(through * 100)}%`;
-  el('saving-title').textContent = `Saving ${(totalMs / 1000).toFixed(1)}s of marked moments`;
+}
+
+/**
+ * The saving panel's stage — creating, ready, saved or failed — and what its
+ * last button says. Creating and ready are the two where that button throws
+ * something away (what is made so far, the video made), so they show it red.
+ */
+const STOP_FOR = { creating: 'Stop', ready: 'Discard', saved: 'Back', failed: 'Close' };
+function savingStage(stage, title, text, fileName) {
+  const panel = el('saving');
+  panel.dataset['stage'] = stage;
+  panel.classList.toggle('saved', stage === 'saved');
+  el('saving-title').textContent = title;
+  const words = el('saving-text');
+  words.textContent = text;
+  if (fileName) {
+    const file = document.createElement('span');
+    file.className = 'file';
+    file.textContent = fileName;
+    words.append(file);
+  }
+  el('saving-stop').textContent = STOP_FOR[stage];
 }
 
 /**
@@ -1221,6 +1242,7 @@ function closeSaving() {
   el('saving-download').removeAttribute('href');
   el('saving-new').hidden = true;
   el('saving').classList.remove('saved');
+  delete el('saving').dataset['stage'];
   el('saving').hidden = true;
   el('saving-stop').textContent = 'Stop';
   if (document.body.dataset['screen'] === 'export') playBehind();
@@ -1236,18 +1258,19 @@ function closeSaving() {
  */
 function showSaved(how = 'shared') {
   if (!ready) return;
-  el('saving').classList.add('saved');
   // A share sheet says when it is done; a download only that it began, and on
   // a phone it can still fail after the tap — so it says where to look.
-  el('saving-title').textContent = how === 'downloaded' ? '✓ Download started' : '✓ Saved';
-  el('saving-text').textContent =
+  savingStage(
+    'saved',
+    how === 'downloaded' ? '✓ Download started' : '✓ Saved',
     how === 'downloaded'
-      ? `${ready.name} — it goes to Downloads; the phone's notification says when it is there. Start the next bout, or go back to this one.`
-      : `${ready.name} — start the next bout, or go back to this one.`;
+      ? "It goes to Downloads; the phone's notification says when it is there. Start the next bout, or go back to this one."
+      : 'Start the next bout, or go back to this one.',
+    ready.name,
+  );
   el('saving-share').hidden = true;
   el('saving-download').hidden = true;
   el('saving-new').hidden = false;
-  el('saving-stop').textContent = 'Back to the bout';
 }
 
 /** New bout, from the saved panel: this one is safe, so no asking. */
@@ -1276,9 +1299,11 @@ async function saveReel() {
   const mine = new AbortController();
   saving = mine;
   const stopped = mine.signal;
-  el('saving-text').textContent =
-    'It plays them through to record them, so it takes as long as they last.';
-  el('saving-stop').textContent = 'Stop';
+  savingStage(
+    'creating',
+    'Creating the video',
+    `It plays the chosen moments through to record them, so it takes as long as they last — ${(totalMs / 1000).toFixed(1)}s.`,
+  );
   el('saving').hidden = false;
   showSavingProgress(0, totalMs);
 
@@ -1318,9 +1343,7 @@ async function saveReel() {
     // Left open, with what went wrong on it. Saving is the one thing here that
     // can fail for reasons the referee cannot see.
     trace('cut failed', error?.message ?? error);
-    el('saving-title').textContent = 'Could not save it';
-    el('saving-text').textContent = error?.message ?? String(error);
-    el('saving-stop').textContent = 'Close';
+    savingStage('failed', 'Could not save it', error?.message ?? String(error));
     return;
   } finally {
     document.body.classList.remove('saving-cut');
@@ -1352,9 +1375,7 @@ async function saveRaw() {
   const mine = new AbortController();
   saving = mine;
   const stopped = mine.signal;
-  el('saving-title').textContent = 'Packing the raw files';
-  el('saving-text').textContent = 'Every exchange, whole, with its marks and hits written down beside it.';
-  el('saving-stop').textContent = 'Stop';
+  savingStage('creating', 'Packing the raw files', 'Every exchange, whole, with its marks and hits written down beside it.');
   el('saving').hidden = false;
   el('saving-bar').firstElementChild.style.width = '0%';
 
@@ -1400,9 +1421,7 @@ async function saveRaw() {
     if (stopped.aborted) return trace('raw stopped');
     if (saving === mine) saving = null;
     trace('raw failed', error?.message ?? error);
-    el('saving-title').textContent = 'Could not save the raw files';
-    el('saving-text').textContent = error?.message ?? String(error);
-    el('saving-stop').textContent = 'Close';
+    savingStage('failed', 'Could not save the raw files', error?.message ?? String(error));
   }
 }
 
@@ -1436,12 +1455,17 @@ function offerFile(bytes, name, url, release) {
   const turnedDown = shareRefused().includes(type);
   if (turnedDown) trace('share skipped', `${type} turned down before`);
   const shareable = !turnedDown && Boolean(navigator.canShare?.({ files: [file] }));
-  el('saving-title').textContent = 'Saved';
-  el('saving-text').textContent = shareable
-    ? `${name} — tap Share to send it to your camera roll, a chat or a drive.`
-    : turnedDown
-      ? `${name} — this phone's share sheet turned this kind of file down before, so tap Download to save it.`
-      : name;
+  // Ready, not saved: nothing is on the phone until Share or Download is tapped.
+  savingStage(
+    'ready',
+    type === 'application/zip' ? 'Files ready' : 'Video ready',
+    shareable
+      ? 'Share sends it to your camera roll, a chat or a drive.'
+      : turnedDown
+        ? "This phone's share sheet turned this kind of file down before, so Download saves it to Downloads."
+        : "Download saves it to the phone's Downloads.",
+    name,
+  );
   el('saving-bar').firstElementChild.style.width = '100%';
   el('saving-share').hidden = !shareable;
   const download = el('saving-download');
@@ -1450,7 +1474,6 @@ function offerFile(bytes, name, url, release) {
     download.href = url;
     download.download = name;
   }
-  el('saving-stop').textContent = 'Done';
 }
 
 /**
@@ -1494,7 +1517,12 @@ async function shareReady() {
     rememberShareRefused(ready.file.type);
     // Turned down for any other reason, it can still be saved: Download, in
     // place of the Share that did not work.
-    el('saving-text').textContent = `The share sheet would not take it (${error?.message ?? String(error)}) — tap Download to save it instead.`;
+    savingStage(
+      'ready',
+      el('saving-title').textContent,
+      `The share sheet would not take it (${error?.message ?? String(error)}) — tap Download to save it instead.`,
+      ready.name,
+    );
     el('saving-share').hidden = true;
     const download = el('saving-download');
     download.href = ready.url;

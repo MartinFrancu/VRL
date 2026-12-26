@@ -538,6 +538,18 @@
         padding: 22px;
         max-width: 360px;
       }
+      /* One width for every stage, buttons stacked full width under the words. */
+      #saving .box { width: min(340px, calc(100vw - 48px)); box-sizing: border-box; }
+      #saving .row { flex-direction: column; }
+      #saving .row > * { box-sizing: border-box; width: 100%; }
+      #saving-share, #saving-download, #saving-new { padding: 16px; font-size: 17px; }
+      #saving .file { display: block; margin-top: 6px; font-size: 13px; }
+      /* The bar while creating only; Stop and Discard red, as discarding is. */
+      #saving:not([data-stage="creating"]) #saving-bar { display: none; }
+      #saving[data-stage="creating"] #saving-stop,
+      #saving[data-stage="ready"] #saving-stop { background: var(--mark); border-color: var(--mark); color: #fff; }
+      /* Nothing of the review screen behind it that looks like it can be pressed. */
+      body:has(#saving:not([hidden])) #review-bar { visibility: hidden; }
       #confirm h3,
       #saving h3 { margin: 0 0 10px; font-size: 18px; }
       #confirm p,
@@ -547,7 +559,7 @@
       #confirm .row button,
       #saving .row > * { flex: 1; }
       #saving-download { background: var(--accent); border-color: var(--accent); color: #06232a; font-weight: 700; }
-      #saving-download { display: block; text-align: center; text-decoration: none; padding: 12px 16px; border: 1px solid; border-radius: 10px; }
+      #saving-download { display: block; text-align: center; text-decoration: none; padding: 16px; font-size: 17px; border: 1px solid; border-radius: 12px; }
       #saving-download[hidden], #saving-share[hidden], #saving-new[hidden] { display: none; }
       /* Saved: the title in green, so it reads as done at a glance. */
       #saving.saved h3 { color: #5ad18a; }
@@ -863,7 +875,7 @@
     <!-- ---------------- saving the marked moments ---------------- -->
     <div id="saving" hidden>
       <div class="box">
-        <h3 id="saving-title">Saving the marked moments</h3>
+        <h3 id="saving-title">Creating the video</h3>
         <p id="saving-text">It plays them through to record them, so it takes as long as they last.</p>
         <div id="saving-bar"><i></i></div>
         <div class="row">

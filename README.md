@@ -75,26 +75,27 @@ moment it fades onto a charcoal card: whatever is typed in the **title** field,
 big — or, with no title, each side's hits as a big red number and a blue one,
 when anything was annotated — then the full logo for a moment, which shrinks
 back into its corner as the first picture returns, so it loops without a
-cut on Shorts and Reels. It then
-offers it to the phone's share sheet (a download link on a laptop). It records
-by playing the moments through, so it takes as long as they last. **Save raw**
+cut on Shorts and Reels. The panel says **Creating the video** while it
+records — by playing the moments through, so it takes as long as they last;
+**Stop**, in red, throws away what is made so far — then **Video ready**, with
+**Share** for the phone's share sheet (**Download** where there is none) and a
+red **Discard**: nothing is on the phone until one of those is tapped. **Save raw**
 packs the whole bout into one zip instead — every exchange's recording, whole
 and untouched, with `bout.json` (everything about the bout: marks, hits with
 their side and x/y, ticks, the title, the window, when it was filmed) and
 `markers.csv` (every mark and hit as a table, times in each file and on the
 clock) beside them: to cut by hand in an editor, or keep — and to open again:
-**Open saved**, at the top of the start screen beside **Help**, picks such a zip and puts the bout
+**Open saved**, at the top of the start screen beside **Settings**, picks such a zip and puts the bout
 back on the summary as it was saved (ticks, hits, title, window), to re-cut,
 annotate, save again, or carry on filming into. **Back**
 carries on the same bout, and **Discard** throws it away, asking first. Once a
 video has been handed over, the panel says **✓ Saved** (after a share) or
 **✓ Download started** (after Download — look in Downloads, or the phone's
 download notification, for the file) and offers **New bout**
-(no asking — it has just been saved) or **Back to the bout**. A kind of file the phone's share sheet has
+(no asking — it has just been saved) or **Back**. A kind of file the phone's share sheet has
 turned down once (Android does that to the raw zip) is offered for
-**Download** straight away from then on. The line under
-the list says how much footage the bout is holding in memory, since nothing is
-written to storage yet.
+**Download** straight away from then on. How much footage the bout holds in
+memory is in Diagnostics, since nothing is written to storage yet.
 
 Marks whose windows overlap are not yet merged, so a second covered by two
 marks appears twice.

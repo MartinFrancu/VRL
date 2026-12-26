@@ -8,6 +8,17 @@ One entry per chunk, newest first, marked with the chunk's own letter:
 
 See `.claude/skills/chunks/SKILL.md` for the agreement these letters come from.
 
+## 1.1.75
+
+- **D** — The saving panel in three stages, saying "Saved" only once it is.
+  **Creating the video** while it records, with a red **Stop** — stopping
+  throws away what is made so far. Then **Video ready** (or **Files ready**,
+  for Save raw), with the file's name, **Share** or **Download** big, and a red
+  **Discard** where **Done** used to let the video go unsaved. Once handed
+  over, **✓ Saved** or **✓ Download started**, with **New bout** and **Back**.
+  The panel keeps one width, its buttons stacked; the bar only while creating;
+  and the review's Mark and Settings no longer show behind it.
+
 ## 1.1.74
 
 - **D** — The summary is headed **Save**, for what it is for — choosing what

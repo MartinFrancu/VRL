@@ -799,6 +799,107 @@ describe('the review screen\'s buttons', () => {
  * Mark beside it — to mark the hits on it — the other half, what the video will come to, and Save
  * cut first — Discard and Save raw under it.
  */
+/**
+ * The saving panel, in three stages: creating the video (Stop, red — it throws
+ * away what is made so far), the video ready (Share or Download, and Discard,
+ * red), and handed over (New bout, Back). "Saved" only once it is.
+ */
+describe('the saving panel, in three stages', () => {
+  async function saving(onCleanup, shareSheet = true) {
+    const app = await openApp(browser, { url: server.url, shareSheet });
+    onCleanup(() => app.close());
+    await filmBout(app, 2, { spacingMs: 1200 });
+    await app.openSummary();
+    await app.startSavingCut();
+    return app;
+  }
+  const panel = (app) =>
+    app.page.evaluate(() => {
+      const probe = (name) => {
+        const i = document.createElement('i');
+        i.style.color = `var(${name})`;
+        document.body.append(i);
+        const colour = getComputedStyle(i).color;
+        i.remove();
+        return colour;
+      };
+      const stop = document.getElementById('saving-stop');
+      return {
+        title: document.getElementById('saving-title').textContent,
+        text: document.getElementById('saving-text').textContent,
+        stop: stop.textContent,
+        stopRed: getComputedStyle(stop).backgroundColor === probe('--mark'),
+        bar: document.getElementById('saving-bar').checkVisibility(),
+        width: document.querySelector('#saving .box').getBoundingClientRect().width,
+        behind: document.getElementById('review-bar').checkVisibility({ visibilityProperty: true }),
+      };
+    });
+  const readyFor = (app) =>
+    app.page.waitForFunction(() => document.getElementById('saving').dataset.stage === 'ready', undefined, { timeout: 60_000 });
+
+  test('says it is creating the video, with a red Stop, and nothing of the review behind', async ({ onTestFinished }) => {
+    const app = await saving(onTestFinished);
+
+    const now = await panel(app);
+    expect(now.title).toBe('Creating the video');
+    expect(now.stop).toBe('Stop');
+    expect(now.stopRed).toBe(true);
+    expect(now.bar).toBe(true);
+    expect(now.behind).toBe(false);
+  });
+
+  test('says the video is ready, with its name, Share and a red Discard', async ({ onTestFinished }) => {
+    const app = await saving(onTestFinished);
+    const creating = await panel(app);
+    await readyFor(app);
+
+    const now = await panel(app);
+    expect(now.title).toBe('Video ready');
+    expect(now.text).toMatch(/SBA 2 marks\.(mp4|webm)/);
+    expect(now.stop).toBe('Discard');
+    expect(now.stopRed).toBe(true);
+    expect(now.bar).toBe(false);
+    expect(now.width).toBe(creating.width);
+    expect(await app.page.locator('#saving-share').isVisible()).toBe(true);
+  });
+
+  /** Where it downloads instead, the box keeps its width. */
+  test('keeps one width where it offers Download', async ({ onTestFinished }) => {
+    const app = await saving(onTestFinished, false);
+    const creating = await panel(app);
+    await readyFor(app);
+
+    expect(await app.page.locator('#saving-download').isVisible()).toBe(true);
+    expect((await panel(app)).width).toBe(creating.width);
+  });
+
+  test('says Saved only once it is handed over, then offers New bout and Back', async ({ onTestFinished }) => {
+    const app = await saving(onTestFinished);
+    await readyFor(app);
+    expect((await panel(app)).title).not.toMatch(/Saved/);
+
+    await app.page.locator('#saving-share').click();
+    await app.page.waitForFunction(() => document.getElementById('saving').dataset.stage === 'saved');
+
+    const now = await panel(app);
+    expect(now.title).toBe('✓ Saved');
+    expect(now.stop).toBe('Back');
+    expect(now.stopRed).toBe(false);
+    expect(await app.page.locator('#saving-new').isVisible()).toBe(true);
+  });
+
+  test('calls the raw files ready, not a video', async ({ onTestFinished }) => {
+    const app = await openApp(browser, { url: server.url, shareSheet: true });
+    onTestFinished(() => app.close());
+    await filmBout(app, 1);
+    await app.openSummary();
+    await app.page.locator('#export-raw').click();
+    await readyFor(app);
+
+    expect((await panel(app)).title).toBe('Files ready');
+  });
+});
+
 describe('the summary, kept short', () => {
   async function summing(onCleanup, { wide = false } = {}) {
     const app = await freshApp(onCleanup);
@@ -2106,7 +2207,7 @@ describe('handing a saved video to a phone', () => {
     await app.page.locator('#saving-stop').click();
 
     await app.page.locator('#export-raw').click();
-    await app.page.waitForFunction(() => document.getElementById('saving-title').textContent === 'Saved');
+    await app.page.waitForFunction(() => document.getElementById('saving-title').textContent === 'Files ready');
 
     expect(await app.page.locator('#saving-share').isVisible()).toBe(false);
     expect(await app.page.locator('#saving-download').isVisible()).toBe(true);
@@ -2123,7 +2224,7 @@ describe('handing a saved video to a phone', () => {
     await app.tickAll();
 
     await app.page.locator('#export-save').click();
-    await app.page.waitForFunction(() => document.getElementById('saving-title').textContent === 'Saved', undefined, {
+    await app.page.waitForFunction(() => document.getElementById('saving-title').textContent === 'Video ready', undefined, {
       timeout: 60_000,
     });
 
@@ -2619,13 +2720,13 @@ describe('saving when the player stalls', () => {
     const app = await summaryOfThree(onTestFinished);
 
     await app.startSavingCut();
-    await app.page.waitForFunction(() => document.getElementById('saving-title').textContent.startsWith('Saving'));
+    await app.page.waitForFunction(() => document.getElementById('saving-title').textContent === 'Creating the video');
     const shown = await app.page.evaluate(() => {
       const clip = document.getElementById('clip');
       const box = clip.getBoundingClientRect();
       return { width: box.width, height: box.height, visible: getComputedStyle(clip).visibility };
     });
-    await app.savingSettlesOn(['Saved', 'Could not save it'], 45_000);
+    await app.savingSettlesOn(['Video ready', 'Could not save it'], 45_000);
 
     expect(shown.width).toBeGreaterThan(100);
     expect(shown.height).toBeGreaterThan(100);
@@ -2649,9 +2750,9 @@ describe('saving when the player stalls', () => {
     await app.stallPlayback({ from: 2, times: 1 });
 
     await app.startSavingCut();
-    const panel = await app.savingSettlesOn(['Saved', 'Could not save it'], 45_000);
+    const panel = await app.savingSettlesOn(['Video ready', 'Could not save it'], 45_000);
 
-    expect(panel.title).toBe('Saved');
+    expect(panel.title).toBe('Video ready');
     expect(await app.page.evaluate(() => window.__stalls)).toBe(1);
   });
 
@@ -2669,13 +2770,13 @@ describe('saving when the player stalls', () => {
 
     await app.unstall();
     await app.startSavingCut();
-    const panel = await app.savingSettlesOn(['Saved', 'Could not save it'], 45_000);
-    expect(panel.title).toBe('Saved');
+    const panel = await app.savingSettlesOn(['Video ready', 'Could not save it'], 45_000);
+    expect(panel.title).toBe('Video ready');
 
     // Long enough for anything the stopped save was still waiting on to give up.
     await app.page.waitForTimeout(9_000);
     expect(await app.page.locator('#saving').isVisible()).toBe(true);
-    expect(await app.page.locator('#saving-title').textContent()).toBe('Saved');
+    expect(await app.page.locator('#saving-title').textContent()).toBe('Video ready');
   });
 
   test('ends a save that will not move with a message, not a bar that never finishes', async ({ onTestFinished }) => {
@@ -2683,7 +2784,7 @@ describe('saving when the player stalls', () => {
     await app.stallPlayback({ from: 2, times: Infinity });
 
     await app.startSavingCut();
-    const panel = await app.savingSettlesOn(['Saved', 'Could not save it'], 45_000);
+    const panel = await app.savingSettlesOn(['Video ready', 'Could not save it'], 45_000);
 
     expect(panel.title).toBe('Could not save it');
     expect(panel.text).toMatch(/stalled/);
