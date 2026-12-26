@@ -8,6 +8,12 @@ One entry per chunk, newest first, marked with the chunk's own letter:
 
 See `.claude/skills/chunks/SKILL.md` for the agreement these letters come from.
 
+## 1.1.71
+
+- **D** — **Hits** is **Mark**, a verb: marking the hits on the mark on screen
+  now, and room for drawing on it later. Under the review picture, and beside
+  each mark on the summary — where the tick and Mark now have half a row each.
+
 ## 1.1.70
 
 - **D** — The summary, kept to what choosing needs. A mark is its tick and its

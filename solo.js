@@ -40,7 +40,7 @@ import { Seeker } from './app/render/seeker.js';
 import { endingMs, hitTally, reelFilename, reelLengthMs } from './app/render/reel.js';
 import { EventLog, issueUrl, reportText } from './app/report/report.js';
 
-const VERSION = '1.1.70';
+const VERSION = '1.1.71';
 
 const el = (id) => document.getElementById(id);
 
@@ -1056,7 +1056,7 @@ function renderPicks() {
       // tick or untick the box.
       const edit = document.createElement('button');
       edit.className = 'edit';
-      edit.textContent = 'Hits';
+      edit.textContent = 'Mark';
       edit.title = 'Annotate this mark';
       edit.dataset['exchange'] = String(exchangeIndex + 1);
       edit.dataset['mark'] = String(markIndex + 1);

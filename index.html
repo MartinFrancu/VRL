@@ -89,9 +89,10 @@
                display: flex; flex-direction: column; gap: 10px; }
       #picks ul { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
       #picks ul li { display: flex; gap: 8px; align-items: stretch; }
-      /* The tick and the number, small; Hits, the bigger target, beside them. */
-      #picks ul li label { flex: none; width: 112px; }
-      #picks .edit { flex: 1; font-size: 17px; padding: 0 16px; }
+      /* Half a row each: the tick and the number, and Mark — marking the hits. */
+      #picks ul li label, #picks .edit { box-sizing: border-box; }
+      #picks ul li label { flex: 1 1 0; min-width: 0; }
+      #picks .edit { flex: 1 1 0; font-size: 17px; padding: 0 14px; }
       /* One folding section per exchange. */
       #picks summary {
         display: flex; align-items: center; gap: 10px; padding: 6px 4px; font-size: 15px;
@@ -823,7 +824,7 @@
       <!-- What acts on the mark on screen, apart from the marks themselves:
            annotating it, and the gear — Settings, where Drag and Step are. -->
       <div id="review-bar">
-        <button id="annotate" title="Annotate this mark: tap where the hits landed" aria-label="Annotate">Hits</button>
+        <button id="annotate" title="Annotate this mark: tap where the hits landed" aria-label="Annotate">Mark</button>
         <button id="review-settings" title="Settings and how to use it" aria-label="Settings">Settings</button>
       </div>
 
@@ -975,8 +976,8 @@
           <li>Point it at the fight and press <b>Start</b>. Hold the phone the way you want to film <b>before</b> you press it.</li>
           <li><b>Tap the picture</b> whenever you see something worth a second look. It keeps filming, and you can mark as often as you like.</li>
           <li>Press <b>Review</b> when the fight is stopped.</li>
-          <li><b>Drag across the picture</b> to move through the moment — or choose <b>Step</b> at the top of this screen (<b>Settings</b> under the picture opens it), and tap the left or right half of the picture to go back or forward one frame. The numbers switch between your marks. <b>Hits</b>, under the picture, annotates the mark on screen: <b>tap the picture</b> where each hit landed — choose Red or Blue for each, drag to find the moment, <b>Undo</b> takes the last one back, and <b>Done</b> when you have them all. A dot on a number means that mark has hits, and the saved video shows each hit as a ring. <b>Back</b> keeps this exchange and goes straight back to filming the next.</li>
-          <li>When the bout is over, press <b>End</b>. Every exchange is listed with its marks, and the ones you annotated are already ticked (all of them, if you annotated none). Tick or untick any you like — the one you last touched plays behind the list, at double speed — <b>Hits</b> beside a mark annotates it from there; <b>Save cut</b> makes one short video of the whole bout, with a quick fade between each moment, and hands it to your phone. It records by playing them through, so it takes as long as they last. <b>Save raw</b> hands over the whole bout instead — every recording, untouched, with its marks and hits written down — to cut by hand or keep.</li>
+          <li><b>Drag across the picture</b> to move through the moment — or choose <b>Step</b> at the top of this screen (<b>Settings</b> under the picture opens it), and tap the left or right half of the picture to go back or forward one frame. The numbers switch between your marks. <b>Mark</b>, under the picture, is for marking the hits on the mark on screen: <b>tap the picture</b> where each hit landed — choose Red or Blue for each, drag to find the moment, <b>Undo</b> takes the last one back, and <b>Done</b> when you have them all. A dot on a number means that mark has hits, and the saved video shows each hit as a ring. <b>Back</b> keeps this exchange and goes straight back to filming the next.</li>
+          <li>When the bout is over, press <b>End</b>. Every exchange is listed with its marks, and the ones you annotated are already ticked (all of them, if you annotated none). Tick or untick any you like — the one you last touched plays behind the list, at double speed — <b>Mark</b> beside one marks its hits from there; <b>Save cut</b> makes one short video of the whole bout, with a quick fade between each moment, and hands it to your phone. It records by playing them through, so it takes as long as they last. <b>Save raw</b> hands over the whole bout instead — every recording, untouched, with its marks and hits written down — to cut by hand or keep.</li>
         </ol>
 
         <h2>Turn the phone before you start</h2>

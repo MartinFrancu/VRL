@@ -45,13 +45,13 @@ goes. Taps still mark through it.
 - **End** — the bout is over: on to the summary
 
 **Review** — the numbered marks along the top with **Back**, the picture, and
-under it **Hits** and **Settings**. **Drag your thumb across the picture** to move
+under it **Mark** and **Settings**. **Drag your thumb across the picture** to move
 through the moment; the full width is the whole window, which works out finer
 than one frame per pixel. Or choose **Step** in **Settings** — the switch at
 its top shows what each does: a tap on the left half then goes back one frame,
 on the right half forward one (dragging still works). The phone remembers it. Each mark shows
 about a second and a half before it and a second after — adjustable under
-**More settings** in **Settings**. **Hits** annotates the mark on screen: **tap the
+**More settings** in **Settings**. **Mark** is for marking the hits on the mark on screen: **tap the
 picture where each hit landed**. A bar offers Red or Blue for each hit, Undo
 for the last one, and Done. Drag to find the frame first; the hit goes in at
 the moment on screen, and shows over the picture as a ring in the fighter's
@@ -64,7 +64,7 @@ moment it was placed.
 
 **Summary** — reached by **End**. Every exchange of the bout, each with its marks
 and a dot for each hit on them. The annotated marks start ticked, since they
-are the ones that matter — or all of them, if nothing was annotated. **Hits**
+are the ones that matter — or all of them, if nothing was annotated. **Mark**
 beside a mark opens it on the review screen to annotate, and Back or Done
 comes back with the ticks as they were and that mark ticked; tick or untick any others; whichever mark was last
 ticked or unticked loops behind the list at double speed, with its hits, so

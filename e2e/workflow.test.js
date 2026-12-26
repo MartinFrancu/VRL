@@ -774,7 +774,7 @@ describe('the review screen\'s buttons', () => {
       const box = await app.boxOf(id);
       expect(box.top).toBeGreaterThanOrEqual(stage.top + stage.height - 1);
     }
-    expect(await app.page.locator('#annotate').textContent()).toBe('Hits');
+    expect(await app.page.locator('#annotate').textContent()).toBe('Mark');
   });
 
   /** Called Settings, as on the start screen, and opening the same screen. */
@@ -796,7 +796,7 @@ describe('the review screen\'s buttons', () => {
  */
 /**
  * The summary, kept to what choosing needs: each mark's number and a tick,
- * Hits beside it as the bigger target, what the video will come to, and Save
+ * Mark beside it — to mark the hits on it — the other half, what the video will come to, and Save
  * cut first — Discard and Save raw under it.
  */
 describe('the summary, kept short', () => {
@@ -820,12 +820,14 @@ describe('the summary, kept short', () => {
     expect(labels).toEqual(['1', '2', '3']);
   });
 
-  test('makes Hits the wider of the two, the tick the narrower', async ({ onTestFinished }) => {
+  /** Mark, a verb: marking the hits on it now, and maybe drawing on it later. */
+  test('gives the tick and Mark half a row each', async ({ onTestFinished }) => {
     const app = await summing(onTestFinished);
 
     const tick = await box(app, '#picks ul li label');
-    const hits = await box(app, '#picks ul li .edit');
-    expect(hits.width).toBeGreaterThan(tick.width);
+    const mark = await box(app, '#picks ul li .edit');
+    expect(Math.abs(mark.width - tick.width)).toBeLessThan(2);
+    expect(await app.page.locator('#picks ul li .edit').first().textContent()).toBe('Mark');
   });
 
   test('says how many of an exchange\'s marks are chosen', async ({ onTestFinished }) => {
