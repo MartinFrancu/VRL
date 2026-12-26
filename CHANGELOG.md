@@ -8,6 +8,16 @@ One entry per chunk, newest first, marked with the chunk's own letter:
 
 See `.claude/skills/chunks/SKILL.md` for the agreement these letters come from.
 
+## 1.1.70
+
+- **D** — The summary, kept to what choosing needs. A mark is its tick and its
+  number, small — no "Mark", no time beside it — with **Hits** the wide button
+  beside it. Each exchange says how many of its marks are chosen; under the list,
+  how many are chosen and how long the video lasts (what the bout holds moves to
+  Diagnostics). **Save cut** has a row of its own, with Discard and Save raw
+  under it, so nothing wraps. Held sideways, the list keeps the height and the
+  saving goes in a column beside it.
+
 ## 1.1.69
 
 - **D** — One kind of button, everywhere: filled cyan, bold, a word on it and

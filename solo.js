@@ -40,7 +40,7 @@ import { Seeker } from './app/render/seeker.js';
 import { endingMs, hitTally, reelFilename, reelLengthMs } from './app/render/reel.js';
 import { EventLog, issueUrl, reportText } from './app/report/report.js';
 
-const VERSION = '1.1.69';
+const VERSION = '1.1.70';
 
 const el = (id) => document.getElementById(id);
 
@@ -1019,7 +1019,7 @@ function renderPicks() {
     heading.textContent = `Exchange ${exchangeIndex + 1}`;
     const count = document.createElement('span');
     count.className = 'at';
-    count.textContent = `${chosenHere} of ${each.marks.length}`;
+    count.textContent = `${chosenHere} of ${each.marks.length} chosen`;
     heading.append(count);
     const marks = document.createElement('ul');
 
@@ -1038,10 +1038,8 @@ function renderPicks() {
         playBehind();
       });
       const number = document.createElement('span');
-      number.textContent = `Mark ${markIndex + 1}`;
-      const at = document.createElement('span');
-      at.className = 'at';
-      at.textContent = `${(mark.atMs / 1000).toFixed(1)}s`;
+      // Its number alone: where in the exchange it fell does not help choose it.
+      number.textContent = String(markIndex + 1);
       label.append(box, number);
       // One dot per hit, in its fighter's colour.
       if (mark.hits?.length) {
@@ -1054,7 +1052,6 @@ function renderPicks() {
         }
         label.append(dots);
       }
-      label.append(at);
       // Annotate this mark: outside the label, so a tap on it does not also
       // tick or untick the box.
       const edit = document.createElement('button');
@@ -1087,8 +1084,8 @@ function renderLength() {
   const plan = cutBout(bout, selection.chosen, { leadMs, tailMs });
   el('export-length').textContent =
     (chosen
-      ? `${chosen} of ${total} mark${total === 1 ? '' : 's'} · ${(reelLengthMs(plan, endCardMs(plan)) / 1000).toFixed(1)}s`
-      : 'Nothing chosen') + ` · ${(boutBytes() / 1e6).toFixed(0)} MB held`;
+      ? `${chosen} mark${chosen === 1 ? '' : 's'} chosen · the video lasts ${(reelLengthMs(plan, endCardMs(plan)) / 1000).toFixed(1)}s`
+      : 'Nothing chosen');
   el('export-save').disabled = chosen === 0 || !canRecordReel();
   // The raw files are the whole bout, whatever is ticked.
   el('export-raw').disabled = false;
@@ -1685,6 +1682,7 @@ function renderDiagnostics() {
     `${settings.width ?? '?'}×${settings.height ?? '?'} at ${settings.frameRate ?? '?'} fps\n` +
     `one frame is ${Math.round(frameMs)} ms\n` +
     `recorded as ${capture.mimeType || media.mimeTypeHere() || '(browser default)'}\n` +
+    `this bout holds ${(boutBytes() / 1e6).toFixed(1)} MB\n` +
     `<h2>recording</h2>` +
     `${footage ? (media.sizeOf(footage) / 1e6).toFixed(1) : '0.0'} MB, ` +
     `${reaches === null ? 'duration unknown' : (reaches / 1000).toFixed(2) + ' s'}\n` +

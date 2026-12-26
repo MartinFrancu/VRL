@@ -794,6 +794,74 @@ describe('the review screen\'s buttons', () => {
  * it and no icon, the first letter a capital and no more. A choice lights only
  * what is chosen; Discard is red; what cannot be pressed yet is faded.
  */
+/**
+ * The summary, kept to what choosing needs: each mark's number and a tick,
+ * Hits beside it as the bigger target, what the video will come to, and Save
+ * cut first — Discard and Save raw under it.
+ */
+describe('the summary, kept short', () => {
+  async function summing(onCleanup, { wide = false } = {}) {
+    const app = await freshApp(onCleanup);
+    if (wide) await app.page.setViewportSize({ width: 860, height: 420 });
+    await filmBout(app, 3);
+    await app.openSummary();
+    return app;
+  }
+  const box = (app, selector) =>
+    app.page.evaluate((selector) => {
+      const { left, right, top, bottom, width } = document.querySelector(selector).getBoundingClientRect();
+      return { left, right, top, bottom, width };
+    }, selector);
+
+  test('names a mark by its number alone, with no time beside it', async ({ onTestFinished }) => {
+    const app = await summing(onTestFinished);
+
+    const labels = await app.page.evaluate(() => [...document.querySelectorAll('#picks ul label')].map((label) => label.textContent.trim()));
+    expect(labels).toEqual(['1', '2', '3']);
+  });
+
+  test('makes Hits the wider of the two, the tick the narrower', async ({ onTestFinished }) => {
+    const app = await summing(onTestFinished);
+
+    const tick = await box(app, '#picks ul li label');
+    const hits = await box(app, '#picks ul li .edit');
+    expect(hits.width).toBeGreaterThan(tick.width);
+  });
+
+  test('says how many of an exchange\'s marks are chosen', async ({ onTestFinished }) => {
+    const app = await summing(onTestFinished);
+
+    expect(await app.page.locator('#picks summary .at').first().textContent()).toBe('3 of 3 chosen');
+  });
+
+  /** How much it holds is for the diagnostics, not the referee. */
+  test('says what is chosen and how long the video lasts, and nothing else', async ({ onTestFinished }) => {
+    const app = await summing(onTestFinished);
+
+    expect(await app.page.locator('#export-length').textContent()).toMatch(/^3 marks chosen · the video lasts [\d.]+s$/);
+  });
+
+  test('puts Save cut on a row of its own, above Discard and Save raw', async ({ onTestFinished }) => {
+    const app = await summing(onTestFinished);
+
+    const save = await box(app, '#export-save');
+    const raw = await box(app, '#export-raw');
+    const discard = await box(app, '#export-discard');
+    expect(save.bottom).toBeLessThanOrEqual(raw.top);
+    expect(Math.abs(raw.top - discard.top)).toBeLessThan(2);
+    expect(save.width).toBeGreaterThan(raw.width + discard.width);
+  });
+
+  /** Sideways the list keeps the height, and the saving goes beside it. */
+  test('puts the saving beside the list, held sideways', async ({ onTestFinished }) => {
+    const app = await summing(onTestFinished, { wide: true });
+
+    const picks = await box(app, '#picks');
+    const save = await box(app, '#export-save');
+    expect(save.left).toBeGreaterThanOrEqual(picks.right);
+  });
+});
+
 describe('one kind of button', () => {
   const showing = (app) =>
     app.page.evaluate(() => {

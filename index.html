@@ -89,8 +89,9 @@
                display: flex; flex-direction: column; gap: 10px; }
       #picks ul { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
       #picks ul li { display: flex; gap: 8px; align-items: stretch; }
-      #picks ul li label { flex: 1; }
-      #picks .edit { flex: none; font-size: 15px; padding: 0 16px; }
+      /* The tick and the number, small; Hits, the bigger target, beside them. */
+      #picks ul li label { flex: none; width: 112px; }
+      #picks .edit { flex: 1; font-size: 17px; padding: 0 16px; }
       /* One folding section per exchange. */
       #picks summary {
         display: flex; align-items: center; gap: 10px; padding: 6px 4px; font-size: 15px;
@@ -105,16 +106,17 @@
       #picks label.showing { border-color: var(--accent); }
       #picks input { width: 26px; height: 26px; accent-color: var(--accent); margin: 0; }
       #picks .at { color: var(--faded); font-size: 14px; margin-left: auto; }
+      #picks .hits { margin-left: auto; }
       #export-length { margin: 0; color: var(--faded); text-align: center; }
-      #export .actions-row { display: flex; gap: 10px; }
+      /* Save cut first, on a row of its own; Discard and Save raw under it. */
+      #export .actions-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
       /* 16px, because iOS zooms the page into any field smaller than that. */
       #export-title {
         font: inherit; font-size: 16px; padding: 12px 14px; border-radius: 10px;
         border: 1px solid var(--faded); background: rgba(11, 15, 18, 0.7); color: #fff;
       }
-      #export-save { flex: 2; font-size: 18px; padding: 16px; }
-      #export-discard { flex: 1; font-size: 16px; padding: 16px; }
-      #export-raw { flex: 1; font-size: 16px; padding: 16px; }
+      #export-save { grid-column: 1 / -1; order: -1; font-size: 18px; padding: 18px; }
+      #export-discard, #export-raw { font-size: 16px; padding: 14px; }
       #export-save[disabled], #export-raw[disabled] { opacity: 0.35; }
 
       video {
@@ -728,6 +730,16 @@
         #sig { position: absolute; left: 0; right: 0; bottom: 0; }
         .actions { flex-direction: column; width: 170px; justify-content: center; }
         #tabs button { padding: 8px 0; }
+        /* The list keeps the height; the saving goes in a column beside it. */
+        #export .sheet {
+          display: grid; grid-template-columns: 1fr 300px; grid-template-rows: auto 1fr auto auto auto;
+          grid-template-areas: "nav nav" "picks ." "picks length" "picks title" "picks actions";
+        }
+        #export nav { grid-area: nav; }
+        #picks { grid-area: picks; }
+        #export-length { grid-area: length; }
+        #export-title { grid-area: title; }
+        #export .actions-row { grid-area: actions; }
       }
     </style>
   </head>
