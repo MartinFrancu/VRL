@@ -40,7 +40,7 @@ import { Seeker } from './app/render/seeker.js';
 import { endingMs, hitTally, reelFilename, reelLengthMs } from './app/render/reel.js';
 import { EventLog, issueUrl, reportText } from './app/report/report.js';
 
-const VERSION = '1.1.71';
+const VERSION = '1.1.72';
 
 const el = (id) => document.getElementById(id);
 
@@ -1771,6 +1771,7 @@ function openSettings() {
 }
 el('help-open').addEventListener('click', openSettings);
 el('review-settings').addEventListener('click', openSettings);
+el('export-settings').addEventListener('click', openSettings);
 el('help-close').addEventListener('click', () => {
   el('help').hidden = true;
   // Back on the picture after choosing Drag or Step: show what it now does.

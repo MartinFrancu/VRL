@@ -84,7 +84,7 @@
       }
       #export nav { display: flex; align-items: center; gap: 10px; }
       #export h2 { margin: 0; font-size: 18px; flex: 1; }
-      #export-back { font-size: 15px; padding: 12px 14px; }
+      #export-back, #export-settings { font-size: 15px; padding: 12px 14px; }
       #picks { list-style: none; margin: 0; padding: 0; flex: 1; min-height: 0; overflow-y: auto;
                display: flex; flex-direction: column; gap: 10px; }
       #picks ul { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
@@ -841,6 +841,9 @@
         <nav>
           <button id="export-back">Back</button>
           <h2 id="export-heading">The bout</h2>
+          <!-- The same Settings as on the start screen and under the review
+               picture: Report a problem is the first thing in it. -->
+          <button id="export-settings" title="Settings and how to use it">Settings</button>
         </nav>
         <ul id="picks"></ul>
         <p id="export-length"></p>

@@ -1,6 +1,6 @@
 {
   "name": "sba-replay-lite",
-  "version": "1.1.71",
+  "version": "1.1.72",
   "private": true,
   "type": "module",
   "description": "One referee, one phone: film a bout, mark the moments, look at them again.",

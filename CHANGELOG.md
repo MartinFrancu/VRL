@@ -8,6 +8,13 @@ One entry per chunk, newest first, marked with the chunk's own letter:
 
 See `.claude/skills/chunks/SKILL.md` for the agreement these letters come from.
 
+## 1.1.72
+
+- **D** — **Settings** at the top of the summary too, beside Back: the same
+  button and the same screen as on the start screen and under the review
+  picture, so a problem met while saving is two taps from Report a problem.
+  Closing it comes back to the summary as it was.
+
 ## 1.1.71
 
 - **D** — **Hits** is **Mark**, a verb: marking the hits on the mark on screen

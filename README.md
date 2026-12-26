@@ -62,7 +62,7 @@ hits, and the saved video shows every hit the same way, at the spot and the
 moment it was placed.
 **Back** keeps this exchange and goes straight back to filming the next.
 
-**Summary** — reached by **End**. Every exchange of the bout, each with its marks
+**Summary** — reached by **End**, with **Back** and **Settings** at the top. Every exchange of the bout, each with its marks
 and a dot for each hit on them. The annotated marks start ticked, since they
 are the ones that matter — or all of them, if nothing was annotated. **Mark**
 beside a mark opens it on the review screen to annotate, and Back or Done

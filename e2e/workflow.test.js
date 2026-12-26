@@ -854,6 +854,24 @@ describe('the summary, kept short', () => {
     expect(save.width).toBeGreaterThan(raw.width + discard.width);
   });
 
+  /** A problem met while saving is one tap from reporting: Settings, then Report a problem. */
+  test('opens Settings from the top of the summary, and comes back to it as it was', async ({ onTestFinished }) => {
+    const app = await summing(onTestFinished);
+    await app.toggleMark(2);
+    const nav = await box(app, '#export nav');
+    const settings = await box(app, '#export-settings');
+    expect(settings.top).toBeGreaterThanOrEqual(nav.top - 1);
+    expect(settings.bottom).toBeLessThanOrEqual(nav.bottom + 1);
+    expect(await app.page.locator('#export-settings').textContent()).toBe('Settings');
+
+    await app.page.locator('#export-settings').click();
+    expect(await app.page.evaluate(() => !document.getElementById('help').hidden)).toBe(true);
+    await app.page.locator('#help-close').click();
+
+    expect(await app.screen()).toBe('export');
+    expect(await app.ticked()).toEqual([true, false, true]);
+  });
+
   /** Sideways the list keeps the height, and the saving goes beside it. */
   test('puts the saving beside the list, held sideways', async ({ onTestFinished }) => {
     const app = await summing(onTestFinished, { wide: true });
