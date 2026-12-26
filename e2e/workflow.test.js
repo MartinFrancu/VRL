@@ -872,6 +872,13 @@ describe('the summary, kept short', () => {
     expect(await app.ticked()).toEqual([true, false, true]);
   });
 
+  /** What the screen is for: choosing what goes in, and saving it. */
+  test('is headed Save', async ({ onTestFinished }) => {
+    const app = await summing(onTestFinished);
+
+    expect(await app.page.locator('#export-heading').textContent()).toBe('Save');
+  });
+
   /** Sideways the list keeps the height, and the saving goes beside it. */
   test('puts the saving beside the list, held sideways', async ({ onTestFinished }) => {
     const app = await summing(onTestFinished, { wide: true });
@@ -2463,7 +2470,7 @@ describe('opening a saved bout', () => {
  * Report a problem: what the referee says happened, with what the app knows
  * and what it did in the last two minutes — handed over by Share, Copy or as
  * a GitHub issue. Opened from Settings, or by pressing and holding the version
- * (start screen), the time on the picture (review) or "The bout" (summary).
+ * (start screen), the time on the picture (review) or the title, Save (summary).
  */
 describe('reporting a problem', () => {
   test('opens on review by holding the time on the picture, knowing what led up to it', async ({ onTestFinished }) => {

@@ -8,6 +8,12 @@ One entry per chunk, newest first, marked with the chunk's own letter:
 
 See `.claude/skills/chunks/SKILL.md` for the agreement these letters come from.
 
+## 1.1.74
+
+- **D** — The summary is headed **Save**, for what it is for — choosing what
+  goes in, and saving it — instead of "The bout". Pressing and holding the
+  title still opens Report a problem.
+
 ## 1.1.73
 
 - **B** — A test of the buttons on every screen marked twice the moment filming
