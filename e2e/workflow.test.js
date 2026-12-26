@@ -926,9 +926,14 @@ describe('one kind of button', () => {
     const app = await freshApp(onTestFinished);
     await expectOneKind(app, 'start');
     await app.start();
+    // Footage before each mark and after the last, as filmBout leaves it: a
+    // mark at the very start of a recording can leave Review nothing to show.
+    await app.film(700);
     await app.mark();
     await expectOneKind(app, 'filming');
+    await app.film(700);
     await app.mark();
+    await app.film(1200);
     await app.review();
     await expectOneKind(app, 'review');
     await app.page.locator('#annotate').click();

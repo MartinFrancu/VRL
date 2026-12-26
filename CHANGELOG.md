@@ -8,6 +8,13 @@ One entry per chunk, newest first, marked with the chunk's own letter:
 
 See `.claude/skills/chunks/SKILL.md` for the agreement these letters come from.
 
+## 1.1.73
+
+- **B** — A test of the buttons on every screen marked twice the moment filming
+  started, with no footage between the marks, and Review could time out with
+  nothing to show. It films before each mark and after the last now, as the
+  other tests do.
+
 ## 1.1.72
 
 - **D** — **Settings** at the top of the summary too, beside Back: the same
