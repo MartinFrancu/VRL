@@ -101,7 +101,21 @@
         border: 1px solid var(--rule); border-radius: 12px; background: rgba(21, 27, 32, 0.8);
         font-size: 18px;
       }
-      #picks input { width: 26px; height: 26px; accent-color: var(--accent); margin: 0; }
+      /* The whole half is the tick, so the whole of it shows it: teal when
+         chosen. The box is drawn here, not the phone's own, so it reads on
+         teal as well as on dark — dark with a teal tick, or an empty outline. */
+      #picks label { transition: background 0.15s, border-color 0.15s, color 0.15s; }
+      #picks label:has(input:checked) { background: var(--accent); border-color: var(--accent); color: #06232a; }
+      #picks label:has(input:checked) span { color: #06232a; font-weight: 700; }
+      #picks input {
+        appearance: none; -webkit-appearance: none; flex: none; width: 26px; height: 26px; margin: 0;
+        border: 2px solid var(--faded); border-radius: 7px; background: transparent;
+      }
+      #picks input:checked {
+        border-color: #06232a;
+        background: #06232a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%2337c8d8' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 20px no-repeat;
+      }
+      #picks input:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
       #picks .at { color: var(--faded); font-size: 14px; margin-left: auto; }
       #picks .hits { margin-left: auto; }
       #export-length { margin: 0; color: var(--faded); text-align: center; }

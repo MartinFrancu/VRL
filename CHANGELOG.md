@@ -8,6 +8,13 @@ One entry per chunk, newest first, marked with the chunk's own letter:
 
 See `.claude/skills/chunks/SKILL.md` for the agreement these letters come from.
 
+## 1.1.82
+
+- **D** — On the summary, a chosen mark fills teal, the whole of its half —
+  the whole half is the tick, so the whole of it shows it. Its box is drawn by
+  the app now, not the phone: dark with a teal tick when chosen, an empty
+  rounded outline when not.
+
 ## 1.1.81
 
 - **D** — Once a cut is made, the saving panel plays it, muted and over and

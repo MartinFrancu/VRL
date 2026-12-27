@@ -953,6 +953,28 @@ describe('the summary, kept short', () => {
       return { left, right, top, bottom, width };
     }, selector);
 
+  /**
+   * The whole left half is the tick, so the whole of it shows the tick: teal
+   * when chosen, dark when not, its own box drawn to read on either.
+   */
+  test('fills a chosen mark teal, the whole of its half', async ({ onTestFinished }) => {
+    const app = await summing(onTestFinished);
+    // All start ticked, nothing having been annotated: untick the second.
+    await app.toggleMark(2, 1);
+
+    const looks = await app.page.evaluate(() =>
+      [...document.querySelectorAll('#picks label')].slice(0, 2).map((label) => ({
+        ticked: label.querySelector('input').checked,
+        fill: getComputedStyle(label).backgroundColor,
+        drawn: getComputedStyle(label.querySelector('input')).appearance,
+      }))
+    );
+    expect(looks).toEqual([
+      { ticked: true, fill: 'rgb(55, 200, 216)', drawn: 'none' },
+      { ticked: false, fill: expect.not.stringMatching(/^rgb\(55, 200, 216\)$/), drawn: 'none' },
+    ]);
+  });
+
   test('names a mark by its number alone, with no time beside it', async ({ onTestFinished }) => {
     const app = await summing(onTestFinished);
 
