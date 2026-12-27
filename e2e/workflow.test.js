@@ -888,6 +888,43 @@ describe('the saving panel, in three stages', () => {
     expect(await app.page.locator('#saving-new').isVisible()).toBe(true);
   });
 
+  /** The cut itself, playing over and over, so it is seen before it is handed over. */
+  test('plays the finished cut in the panel, on a loop, above Share and Discard', async ({ onTestFinished }) => {
+    const app = await saving(onTestFinished);
+    expect(await app.page.locator('#saving-preview').isVisible()).toBe(false);
+    await readyFor(app);
+
+    await app.page.waitForFunction(() => {
+      const preview = document.getElementById('saving-preview');
+      return !preview.paused && preview.currentTime > 0;
+    });
+    const preview = await app.page.evaluate(() => {
+      const video = document.getElementById('saving-preview');
+      return {
+        loop: video.loop,
+        muted: video.muted,
+        bottom: video.getBoundingClientRect().bottom,
+        share: document.getElementById('saving-share').getBoundingClientRect().top,
+      };
+    });
+    expect(preview).toMatchObject({ loop: true, muted: true });
+    expect(preview.bottom).toBeLessThanOrEqual(preview.share);
+  });
+
+  /** Gone with the panel: nothing left playing, nothing held for it. */
+  test('stops the cut and lets it go when the panel is closed', async ({ onTestFinished }) => {
+    const app = await saving(onTestFinished);
+    await readyFor(app);
+
+    await app.page.locator('#saving-stop').click();
+
+    const left = await app.page.evaluate(() => {
+      const video = document.getElementById('saving-preview');
+      return { paused: video.paused, src: video.getAttribute('src') };
+    });
+    expect(left).toEqual({ paused: true, src: null });
+  });
+
   test('calls the raw files ready, not a video', async ({ onTestFinished }) => {
     const app = await openApp(browser, { url: server.url, shareSheet: true });
     onTestFinished(() => app.close());
@@ -897,6 +934,8 @@ describe('the saving panel, in three stages', () => {
     await readyFor(app);
 
     expect((await panel(app)).title).toBe('Files ready');
+    // A zip has nothing to play.
+    expect(await app.page.locator('#saving-preview').isVisible()).toBe(false);
   });
 });
 

@@ -540,6 +540,23 @@
       #saving .row > * { box-sizing: border-box; width: 100%; }
       #saving-share, #saving-download, #saving-new { padding: 16px; font-size: 17px; }
       #saving .file { display: block; margin-top: 6px; font-size: 13px; }
+      #saving-preview {
+        width: 100%; height: auto; max-height: 48vh; margin: 0 0 14px; border-radius: 10px;
+        background: #000; object-fit: contain;
+      }
+      #saving-preview[hidden] { display: none; }
+      /* Sideways there is no height for it above the buttons: the cut on the
+         left, the words and the buttons beside it. */
+      @media (orientation: landscape) and (max-height: 600px) {
+        #saving .box:has(#saving-preview:not([hidden])) {
+          width: min(680px, calc(100vw - 48px));
+          display: grid; grid-template-columns: 1fr 1fr; column-gap: 18px; align-content: start;
+        }
+        #saving .box:has(#saving-preview:not([hidden])) #saving-preview {
+          grid-column: 1; grid-row: 1 / span 4; max-height: calc(100vh - 96px); margin: 0;
+        }
+        #saving .box:has(#saving-preview:not([hidden])) > :not(#saving-preview) { grid-column: 2; }
+      }
       /* The bar while creating only; Stop and Discard red, as discarding is. */
       #saving:not([data-stage="creating"]) #saving-bar { display: none; }
       #saving[data-stage="creating"] #saving-stop,
@@ -874,6 +891,9 @@
         <h3 id="saving-title">Creating the video</h3>
         <p id="saving-text">It plays them through to record them, so it takes as long as they last.</p>
         <div id="saving-bar"><i></i></div>
+        <!-- The cut itself, once it is made: played over and over, so it is
+             seen before it is handed over. Not for the raw zip. -->
+        <video id="saving-preview" playsinline muted loop hidden></video>
         <div class="row">
           <!-- Offered once the video exists, and only then: a phone opens its
                share sheet only straight after a tap, so this has to be a tap
@@ -988,7 +1008,7 @@
           <li><b>Tap the picture</b> whenever you see something worth a second look. It keeps filming, and you can mark as often as you like.</li>
           <li>Press <b>Review</b> when the fight is stopped.</li>
           <li><b>Drag across the picture</b> to move through the moment — or choose <b>Step</b> at the top of this screen (<b>Settings</b> under the picture opens it), and tap the left or right half of the picture to go back or forward one frame. The numbers switch between your marks. <b>Mark</b>, under the picture, is for marking the hits on the mark on screen: <b>tap the picture</b> where each hit landed — choose Red or Blue for each, drag to find the moment, <b>Undo</b> takes the last one back, and <b>Done</b> when you have them all. A dot on a number means that mark has hits, and the saved video shows each hit as a ring. <b>Back</b> keeps this exchange and goes straight back to filming the next.</li>
-          <li>When the bout is over, press <b>End</b>. Every exchange is listed with its marks, and the ones you annotated are already ticked (all of them, if you annotated none). Tick or untick any you like; <b>Review</b> beside one opens it on the review screen, to look at it or mark its hits; <b>Save cut</b> makes one short video of the whole bout, with a quick fade between each moment, and hands it to your phone. It records by playing them through, so it takes as long as they last. <b>Save raw</b> hands over the whole bout instead — every recording, untouched, with its marks and hits written down — to cut by hand or keep.</li>
+          <li>When the bout is over, press <b>End</b>. Every exchange is listed with its marks, and the ones you annotated are already ticked (all of them, if you annotated none). Tick or untick any you like; <b>Review</b> beside one opens it on the review screen, to look at it or mark its hits; <b>Save cut</b> makes one short video of the whole bout, with a quick fade between each moment, plays it to you over and over, and hands it to your phone. It records by playing them through, so it takes as long as they last. <b>Save raw</b> hands over the whole bout instead — every recording, untouched, with its marks and hits written down — to cut by hand or keep.</li>
         </ol>
 
         <h2>Turn the phone before you start</h2>

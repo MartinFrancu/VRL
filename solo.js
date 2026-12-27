@@ -40,7 +40,7 @@ import { Seeker } from './app/render/seeker.js';
 import { endingMs, hitTally, reelFilename, reelLengthMs } from './app/render/reel.js';
 import { EventLog, issueUrl, reportText } from './app/report/report.js';
 
-const VERSION = '1.1.80';
+const VERSION = '1.1.81';
 
 const el = (id) => document.getElementById(id);
 
@@ -1148,6 +1148,11 @@ function closeSaving() {
   el('saving-download').hidden = true;
   el('saving-download').removeAttribute('href');
   el('saving-new').hidden = true;
+  const preview = el('saving-preview');
+  preview.pause();
+  preview.hidden = true;
+  preview.removeAttribute('src');
+  preview.load();
   el('saving').classList.remove('saved');
   delete el('saving').dataset['stage'];
   el('saving').hidden = true;
@@ -1370,6 +1375,13 @@ function offerFile(bytes, name, url, release) {
     name,
   );
   el('saving-bar').firstElementChild.style.width = '100%';
+  // The cut, playing over and over above the buttons; a zip has nothing to play.
+  const preview = el('saving-preview');
+  preview.hidden = !type.startsWith('video/');
+  if (!preview.hidden) {
+    preview.src = url;
+    preview.play().catch(() => {});
+  }
   el('saving-share').hidden = !shareable;
   const download = el('saving-download');
   download.hidden = shareable;

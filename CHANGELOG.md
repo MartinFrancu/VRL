@@ -8,6 +8,14 @@ One entry per chunk, newest first, marked with the chunk's own letter:
 
 See `.claude/skills/chunks/SKILL.md` for the agreement these letters come from.
 
+## 1.1.81
+
+- **D** — Once a cut is made, the saving panel plays it, muted and over and
+  over, above Share (or Download) and Discard — so the cut is seen before it
+  is handed over, and still playing once it has been. Sideways, it sits to the
+  left of the words and the buttons. Closing the panel stops it and lets the
+  video go. Save raw's zip has nothing to play, and shows none.
+
 ## 1.1.80
 
 - **D** — The summary is headed **Cut & save**: what it is for — choosing
