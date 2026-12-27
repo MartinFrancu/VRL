@@ -40,7 +40,7 @@ import { Seeker } from './app/render/seeker.js';
 import { endingMs, hitTally, reelFilename, reelLengthMs } from './app/render/reel.js';
 import { EventLog, issueUrl, reportText } from './app/report/report.js';
 
-const VERSION = '1.1.83';
+const VERSION = '1.1.84';
 
 const el = (id) => document.getElementById(id);
 
@@ -1137,6 +1137,58 @@ let ready = null;
  */
 const KEEP_DOWNLOADS_MS = 5 * 60_000;
 
+/** Which showing of the preview is the current one; events of an older one are let be. */
+let previewShowing = 0;
+/** How long the preview is given to put a picture up before it is taken away. */
+const PREVIEW_PICTURE_MS = 3000;
+
+/**
+ * Play the cut in the saving panel — and say in the report what it did, since
+ * a phone has shown it black from start to end with nothing to say why. One
+ * that shows no picture in `PREVIEW_PICTURE_MS`, or will not play the file at
+ * all, is taken away rather than left as a black box: Share is there anyway.
+ */
+function showPreview(url) {
+  const preview = el('saving-preview');
+  const showing = ++previewShowing;
+  const current = () => showing === previewShowing && !preview.hidden;
+  // The review player holds nothing by now, as a rule — saving puts it back as
+  // it found it. Made sure of: a phone may have only so many players to give.
+  if (clip.getAttribute('src')) {
+    trace('preview: review player let go');
+    clip.removeAttribute('src');
+    clip.load();
+  }
+  let pictured = false;
+  const takeAway = (why) => {
+    if (!current() || pictured) return;
+    trace('preview: no picture', why);
+    preview.pause();
+    preview.hidden = true;
+    preview.removeAttribute('src');
+    preview.load();
+  };
+  preview.onloadedmetadata = () => {
+    if (current()) trace('preview: loaded', `${preview.videoWidth}×${preview.videoHeight}, ${preview.duration}s`);
+  };
+  preview.onerror = () => {
+    const error = preview.error;
+    takeAway(`error ${error?.code ?? '?'}${error?.message ? `: ${error.message}` : ''}`);
+  };
+  const pictureCame = () => {
+    if (!current() || pictured) return;
+    pictured = true;
+    trace('preview: picture', `at ${preview.currentTime.toFixed(2)}s, camera ${stream?.active ? 'on' : 'off'}`);
+  };
+  if (preview.requestVideoFrameCallback) preview.requestVideoFrameCallback(pictureCame);
+  else preview.addEventListener('timeupdate', pictureCame, { once: true });
+  setTimeout(() => takeAway(`after ${PREVIEW_PICTURE_MS} ms, ${preview.paused ? 'paused' : 'playing'}, ready ${preview.readyState}`), PREVIEW_PICTURE_MS);
+
+  preview.hidden = false;
+  preview.src = url;
+  preview.play().catch((error) => trace('preview: would not play', error?.message ?? error));
+}
+
 function closeSaving() {
   saving?.abort();
   saving = null;
@@ -1149,6 +1201,7 @@ function closeSaving() {
   el('saving-download').removeAttribute('href');
   el('saving-new').hidden = true;
   const preview = el('saving-preview');
+  previewShowing += 1;
   preview.pause();
   preview.hidden = true;
   preview.removeAttribute('src');
@@ -1376,12 +1429,8 @@ function offerFile(bytes, name, url, release) {
   );
   el('saving-bar').firstElementChild.style.width = '100%';
   // The cut, playing over and over above the buttons; a zip has nothing to play.
-  const preview = el('saving-preview');
-  preview.hidden = !type.startsWith('video/');
-  if (!preview.hidden) {
-    preview.src = url;
-    preview.play().catch(() => {});
-  }
+  if (type.startsWith('video/')) showPreview(url);
+  else el('saving-preview').hidden = true;
   el('saving-share').hidden = !shareable;
   const download = el('saving-download');
   download.hidden = shareable;

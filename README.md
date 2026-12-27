@@ -78,8 +78,8 @@ back into its corner as the first picture returns, so it loops without a
 cut on Shorts and Reels. The panel says **Creating the video** while it
 records — by playing the moments through, so it takes as long as they last;
 **Stop**, in red, throws away what is made so far — then **Video ready**, the
-cut itself playing over and over so it is seen before it goes anywhere, and under
-it **Share** for the phone's share sheet (**Download** where there is none) and a
+cut itself playing over and over so it is seen before it goes anywhere (left
+out, if the phone shows no picture of it within 3 seconds), and under it **Share** for the phone's share sheet (**Download** where there is none) and a
 red **Discard**: nothing is on the phone until one of those is tapped. **Save raw**
 packs the whole bout into one zip instead — every exchange's recording, whole
 and untouched, with `bout.json` (everything about the bout: marks, hits with

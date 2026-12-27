@@ -925,6 +925,44 @@ describe('the saving panel, in three stages', () => {
     expect(left).toEqual({ paused: true, src: null });
   });
 
+  /** What the preview did, for a report to say: it loaded, at what size, and showed a picture. */
+  test('says in the report what the preview of the cut did', async ({ onTestFinished }) => {
+    const app = await saving(onTestFinished);
+    await readyFor(app);
+    await app.page.waitForFunction(() => document.getElementById('saving-preview').currentTime > 0);
+    await app.page.locator('#saving-stop').click();
+
+    await app.holdOn('export-heading');
+
+    const report = await app.reportText();
+    expect(report).toMatch(/preview: loaded {2}\d+×\d+/);
+    expect(report).toMatch(/preview: picture/);
+  });
+
+  /**
+   * A phone showed the preview black from start to end. One that shows no
+   * picture is taken away rather than left as a black box — Share is there
+   * either way — and the report says so.
+   */
+  test('takes away a preview that shows no picture', async ({ onTestFinished }) => {
+    const app = await saving(onTestFinished);
+    await app.page.evaluate(() => {
+      const preview = document.getElementById('saving-preview');
+      preview.play = () => Promise.resolve();
+      preview.requestVideoFrameCallback = () => 0;
+    });
+    await readyFor(app);
+    expect(await app.page.locator('#saving-preview').isVisible()).toBe(true);
+
+    await app.page.waitForFunction(() => document.getElementById('saving-preview').hidden, undefined, {
+      timeout: 6000,
+    });
+    expect(await app.page.locator('#saving-share').isVisible()).toBe(true);
+    await app.page.locator('#saving-stop').click();
+    await app.holdOn('export-heading');
+    expect(await app.reportText()).toMatch(/preview: no picture/);
+  });
+
   test('calls the raw files ready, not a video', async ({ onTestFinished }) => {
     const app = await openApp(browser, { url: server.url, shareSheet: true });
     onTestFinished(() => app.close());

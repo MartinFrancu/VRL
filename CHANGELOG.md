@@ -8,6 +8,16 @@ One entry per chunk, newest first, marked with the chunk's own letter:
 
 See `.claude/skills/chunks/SKILL.md` for the agreement these letters come from.
 
+## 1.1.84
+
+- **D** — The cut playing in the saving panel says in the report what it did:
+  loaded and at what size, the first picture shown (and whether the camera
+  was on), or the error the phone gave. A phone showed it black from start to
+  end with nothing to say why. One that shows no picture within 3 seconds, or
+  will not play the file, is taken away rather than left as a black box —
+  Share is there either way. And the review player is made sure to hold
+  nothing while it plays, in case a phone has only so many players to give.
+
 ## 1.1.83
 
 - **B** — A saved cut no longer opens on a still picture with a hit ring over
