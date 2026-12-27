@@ -636,6 +636,73 @@ export async function openApp(browser, { url, shareSheet = false }) {
         { from, times: times === Infinity ? 1e9 : times, hang }
       ),
 
+    /**
+     * Make the player's pictures start late, the way a phone's did while a cut
+     * was being saved: told to play, its clock runs but no new picture comes
+     * for `ms` — the canvas keeps getting the one it had, and no frame is
+     * reported as shown. Played again once that is over, it is on time.
+     *
+     * Notes, for a test to look at: `__late` (when the pictures were last held,
+     * and where the clock was), `__recordingAt` (when the recorder started, and
+     * where the clock was then), and `__ghost` (whether a red hit was ever on
+     * the cut's canvas at fx, fy while the pictures were held).
+     */
+    latePictures: ({ ms, fx, fy }) =>
+      page.evaluate(
+        ({ ms, fx, fy }) => {
+          const clip = document.getElementById('clip');
+          const reel = document.getElementById('reel');
+          const play = HTMLMediaElement.prototype.play;
+          const askFrame = HTMLVideoElement.prototype.requestVideoFrameCallback;
+          const draw = CanvasRenderingContext2D.prototype.drawImage;
+          let until = 0;
+          let held = null;
+          let over = false;
+          window.__ghost = false;
+          clip.play = function () {
+            // Until a hold has run its full length, every play of the save is
+            // held afresh — so it lands on the play that starts the moment,
+            // whether or not one was played for a moment before it.
+            if (until && performance.now() >= until) over = true;
+            if (!over && document.body.classList.contains('saving-cut')) {
+              held = document.createElement('canvas');
+              held.width = clip.videoWidth;
+              held.height = clip.videoHeight;
+              draw.call(held.getContext('2d'), clip, 0, 0);
+              until = performance.now() + ms;
+              window.__late = { from: performance.now(), until, clockAt: clip.currentTime };
+            }
+            return play.call(this);
+          };
+          clip.requestVideoFrameCallback = function (callback) {
+            return askFrame.call(this, (now, shown) => {
+              if (performance.now() < until) this.requestVideoFrameCallback(callback);
+              else callback(now, shown);
+            });
+          };
+          CanvasRenderingContext2D.prototype.drawImage = function (source, ...rest) {
+            return draw.call(this, source === clip && performance.now() < until ? held : source, ...rest);
+          };
+          const Recorder = window.MediaRecorder;
+          const start = Recorder.prototype.start;
+          Recorder.prototype.start = function (...args) {
+            window.__recordingAt = { at: performance.now(), clockAt: clip.currentTime };
+            return start.apply(this, args);
+          };
+          const watch = () => {
+            if (performance.now() < until && reel.width) {
+              const [r, g, b] = reel
+                .getContext('2d')
+                .getImageData(Math.round(fx * reel.width), Math.round(fy * reel.height), 1, 1).data;
+              if (r > 150 && g < 140 && b < 140) window.__ghost = true;
+            }
+            requestAnimationFrame(watch);
+          };
+          watch();
+        },
+        { ms, fx, fy }
+      ),
+
     /** The review player plays normally again. */
     unstall: () => page.evaluate(() => delete document.getElementById('clip').play),
 

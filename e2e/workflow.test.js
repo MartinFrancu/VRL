@@ -2827,6 +2827,42 @@ describe('saving when the player stalls', () => {
   });
 
   /**
+   * A phone's player can start its clock well before its pictures — about
+   * 1.8s, on one. The cut held the still picture all that while, drew the hit
+   * by the clock over it, and then jumped ahead, losing the run-up. Now the
+   * hit goes by the picture shown, recording waits for pictures that move, and
+   * a moment the player skipped into is started again from its beginning.
+   */
+  test('waits for a late player, with no hit before its picture and no run-up lost', async ({ onTestFinished }) => {
+    const app = await freshApp(onTestFinished);
+    await filmBout(app, 1, { spacingMs: 2000 });
+    await app.review();
+    await app.annotate('red');
+    await app.tapPictureAt(0.3, 0.4);
+    await app.doneHits();
+    await app.openSummary();
+    // Held past the hit: 1.5s of run-up before the mark, and then some.
+    await app.latePictures({ ms: 2200, fx: 0.3, fy: 0.4 });
+
+    await app.startSavingCut();
+    const panel = await app.savingSettlesOn(['Video ready', 'Could not save it'], 45_000);
+    const { late, recordingAt, ghost } = await app.page.evaluate(() => ({
+      late: window.__late,
+      recordingAt: window.__recordingAt,
+      ghost: window.__ghost,
+    }));
+
+    expect(panel.title).toBe('Video ready');
+    expect(late).toBeTruthy();
+    // No hit drawn over a picture that had not got to it.
+    expect(ghost).toBe(false);
+    // Nothing recorded while the picture was held still…
+    expect(recordingAt.at).toBeGreaterThanOrEqual(late.until);
+    // …and the moment recorded from its beginning, not from where the clock had got to.
+    expect(recordingAt.clockAt - late.clockAt).toBeLessThan(0.35);
+  });
+
+  /**
    * Stop means stop. A save stopped while it waits on a player that never
    * answers used to go on waiting — and, giving up later, tidied up the save
    * started after it: closing its panel and losing what it had made.

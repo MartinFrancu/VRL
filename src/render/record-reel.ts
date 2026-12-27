@@ -110,6 +110,17 @@ const STALL_MS = 1500;
 const GIVE_UP_MS = 6000;
 /** How long any one step — loading, seeking, starting to play — may take. */
 const STEP_MS = 8000;
+/**
+ * How long a player is given to put a moving picture up once it is told to
+ * play. A phone's took 1.8s; one that takes longer than this is let be, and
+ * recorded as before.
+ */
+const MOVING_MS = 4000;
+/**
+ * How far into a moment its first moving picture may be before the moment is
+ * started again: past this, the player skipped the start to catch its clock up.
+ */
+const SKIPPED_MS = 250;
 
 /**
  * Wait for `step` — or fail after `ms`, saying what was being waited for, or
@@ -262,10 +273,28 @@ export async function recordReel(
   firstFrame.height = canvas.height;
   let keptFirst: (() => void) | null = null;
   const firstKept = new Promise<void>((resolve) => (keptFirst = resolve));
+  // Where the picture actually on screen is from — not where the player's
+  // clock is. A phone's player can run its clock for a second or two before
+  // its pictures come, and a hit drawn by the clock then lands on a picture
+  // that has not got to it. Kept by the frames the player reports as shown,
+  // where it reports them; by the clock, where it does not.
+  const reportsFrames = typeof video.requestVideoFrameCallback === 'function';
+  let shownMs: number | null = null;
+  const follow = (_now: number, shown: VideoFrameCallbackMetadata) => {
+    if (!painting) return;
+    shownMs = shown.mediaTime * 1000;
+    video.requestVideoFrameCallback(follow);
+  };
+  // A seek puts up the picture it lands on.
+  const sought = () => (shownMs = video.currentTime * 1000);
+  if (reportsFrames) {
+    video.requestVideoFrameCallback(follow);
+    video.addEventListener('seeked', sought);
+  }
   const paint = () => {
     if (!painting) return;
     paper.globalAlpha = 1;
-    const nowMs = video.currentTime * 1000;
+    const nowMs = reportsFrames && shownMs !== null ? shownMs : video.currentTime * 1000;
     // The last moment fades out into the ending's ground rather than black,
     // so footage gives way to the cards without a dip in between.
     const leaving =
@@ -366,6 +395,55 @@ export async function recordReel(
     await within(seekTo(video, span.fromMs / 1000), STEP_MS, 'finding a moment', signal);
   };
 
+  /**
+   * Resolves with where the first picture after `startMs` is from, once the
+   * player has put one up — or with null after `MOVING_MS`, if none comes.
+   */
+  const firstMoving = (startMs: number) =>
+    new Promise<number | null>((resolve) => {
+      if (!reportsFrames) return resolve(startMs);
+      let waiting = true;
+      const check = (_now: number, shown: VideoFrameCallbackMetadata) => {
+        if (!waiting) return;
+        const ms = shown.mediaTime * 1000;
+        if (ms > startMs + 1) {
+          waiting = false;
+          resolve(ms);
+        } else video.requestVideoFrameCallback(check);
+      };
+      video.requestVideoFrameCallback(check);
+      setTimeout(() => {
+        if (!waiting) return;
+        waiting = false;
+        resolve(null);
+      }, MOVING_MS);
+    });
+
+  /**
+   * Play a moment, standing at its start, and come back once its pictures are
+   * moving. If the player skipped into it — its clock ran on before its
+   * pictures came — it is taken back to the start and played again: by then
+   * it is ready, and the run-up is not lost.
+   */
+  const startMoving = async (span: Span) => {
+    const began = performance.now();
+    let moving = firstMoving(span.fromMs);
+    await within(video.play(), STEP_MS, 'starting a moment', signal);
+    let firstMs = await moving;
+    if (firstMs !== null && firstMs - span.fromMs > SKIPPED_MS) {
+      onNote?.(
+        'picture late',
+        `${Math.round(performance.now() - began)} ms, ${Math.round(firstMs - span.fromMs)} ms in; from the start again`
+      );
+      video.pause();
+      await within(seekTo(video, span.fromMs / 1000), STEP_MS, 'finding a moment again', signal);
+      moving = firstMoving(span.fromMs);
+      await within(video.play(), STEP_MS, 'starting a moment again', signal);
+      firstMs = await moving;
+    }
+    if (firstMs === null) onNote?.('picture not moving', `after ${MOVING_MS} ms; recording anyway`);
+  };
+
   try {
     // Stand on the first picture before recording starts, so the video opens
     // on it rather than on black, and keep a copy of it for the end.
@@ -382,22 +460,28 @@ export async function recordReel(
       playing = first;
       await Promise.race([firstKept, new Promise((resolve) => setTimeout(resolve, 2_000))]);
     }
-    // The stream only now: one taken earlier holds the canvas as it was when
-    // taken — empty — and that would be the file's first frame.
-    stream = canvas.captureStream(fps);
-    recording = record(stream, { bitsPerSecond: 6_000_000 });
-
     let doneMs = 0;
     for (const span of cut.spans) {
       if (signal?.aborted) throw new Error('saving was stopped');
 
+      // Every moment but the first is found in the black of the dip, and
+      // stays black until its pictures move. The first stands on its first
+      // picture meanwhile — nothing is recording yet.
       if (span !== first) {
         playing = null;
         await findStart(span);
       }
-      playing = span;
       onNote?.('moment', `${cut.spans.indexOf(span) + 1} of ${cut.spans.length}`);
-      await within(video.play(), STEP_MS, 'starting a moment', signal);
+      await startMoving(span);
+      playing = span;
+      if (!recording) {
+        // The stream only now, with the first moment moving: one taken earlier
+        // holds the canvas as it was when taken — empty — and would be the
+        // file's first frame; one taken before the pictures move records the
+        // first picture standing still for as long as the player takes.
+        stream = canvas.captureStream(fps);
+        recording = record(stream, { bitsPerSecond: 6_000_000 });
+      }
 
       // Played through to its end — watching that it keeps moving. Still for
       // `stallMs`, it is nudged to play again, and again; still for
@@ -443,6 +527,8 @@ export async function recordReel(
       onProgress?.(doneMs, totalMs);
     }
 
+    // Started with the first moment, and there is always one.
+    if (!recording) throw new Error('nothing was recorded');
     handedOver = true;
     return await recording.stop();
   } finally {
@@ -456,6 +542,7 @@ export async function recordReel(
         .catch(() => {});
     }
     painting = false;
+    video.removeEventListener('seeked', sought);
     for (const track of stream?.getTracks() ?? []) track.stop();
     video.pause();
     video.muted = wasMuted;

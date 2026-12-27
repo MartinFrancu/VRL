@@ -8,6 +8,17 @@ One entry per chunk, newest first, marked with the chunk's own letter:
 
 See `.claude/skills/chunks/SKILL.md` for the agreement these letters come from.
 
+## 1.1.83
+
+- **B** — A saved cut no longer opens on a still picture with a hit ring over
+  it. A phone's player started its clock about 1.8s before its pictures came:
+  the cut recorded the first picture standing still all that while, drew the
+  hit by the clock over it, and then jumped ahead, losing the run-up. Now the
+  hit is drawn by the picture actually shown, recording begins only once the
+  first moment's pictures move, and a moment the player skipped into is
+  started again from its beginning. A moment after the first waits in the
+  black of the dip instead. The report says when a picture came late.
+
 ## 1.1.82
 
 - **D** — On the summary, a chosen mark fills teal, the whole of its half —
