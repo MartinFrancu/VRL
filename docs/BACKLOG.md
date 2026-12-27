@@ -34,6 +34,41 @@ Unordered. Nothing here is a commitment.
   have room for that before any phone writes a file in it. This is the question
   that shapes the next feature bundle.
 
+## After the release — ideas, smallest first
+
+Raised once every screen had been polished (1.1.76), and left for after the
+first release on purpose: none is needed to referee a bout, and each wants its
+own design round before anything is built.
+
+- **How much of each mark goes into the cut, mark by mark.** It can already be
+  set for every mark at once: Settings → More settings → "How much to show
+  either side of a mark" sets both what Review shows and what Save cut takes.
+  What is missing is changing it for one mark — a longer run-up on this one, a
+  shorter tail on that. The smallest of the three, but it changes what a mark
+  holds (a `Mark` would carry its own before and after, over the bout's
+  default), and that is a core structure, so it is discussed before it is
+  built. See also *Carry a manual trim forward* below. About one session.
+
+- **Open an ordinary video and annotate or cut it** as if this phone had filmed
+  it — a recording from another phone, a camera, the gallery. Opening the file
+  is the easy part: Open saved already reads a zip back into a bout, and one
+  video makes a bout of one exchange. The rest is that such a video has no
+  marks, and Review and the cut are both built around them, so it wants a way
+  to make marks on a video that is playing — Filming, with the file in place of
+  the camera: play it, tap to mark. Risk: what a phone's browser can play. An
+  iPhone's HEVC video may not play in Chrome on some Android phones, so it
+  needs trying on real phones and a clear message where it will not open. A
+  few sessions.
+
+- **More title cards, between the shots, and the order to be changed.** Today a
+  cut is fixed: the chosen moments in order, a quick fade between them, and the
+  title card — if a title was given — at the end. Cards anywhere, and moments
+  that can be moved, want the cut kept as a list of its own (moments and cards,
+  in order) rather than worked out from the ticks every time — a new core
+  structure, so again discussed first — and a screen for putting it in order.
+  Saving it with the bout means the raw zip's `bout.json` grows with it. The
+  largest of the three: several sessions.
+
 ## Improvements
 
 - **Carry a manual trim forward.** From the multi-camera version: an offset set
@@ -75,6 +110,6 @@ Unordered. Nothing here is a commitment.
 
 - **A bout lives only in memory.** Every exchange's footage is held until the
   bout ends, at roughly a megabyte a second of filming. A long bout could be
-  more than a phone will hold, and the app being closed loses all of it. The
-  summary shows how much is held, so a real tournament can say whether this
-  bites before Store is built.
+  more than a phone will hold, and the app being closed loses all of it.
+  Diagnostics shows how much is held (it was on the summary until 1.1.70), so a
+  real tournament can say whether this bites before Store is built.

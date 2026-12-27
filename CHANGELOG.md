@@ -8,6 +8,13 @@ One entry per chunk, newest first, marked with the chunk's own letter:
 
 See `.claude/skills/chunks/SKILL.md` for the agreement these letters come from.
 
+## 1.1.77
+
+- **R** — Three ideas for after the first release, in the backlog, smallest
+  first: how much of each mark goes into the cut, mark by mark; opening an
+  ordinary video to annotate and cut; and more title cards, between the shots,
+  in an order that can be changed. Nothing in the app changes.
+
 ## 1.1.76
 
 - **D** — Report a problem in the same dress as the rest. **Share** first, on
