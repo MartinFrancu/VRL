@@ -123,7 +123,7 @@ orientation. The camera is fixed once a bout starts; the layout still turns.
 
 **Report a problem**, the first button in **Settings**, or by pressing and
 holding the version number (start screen), the time on the picture (review) or
-the title, **Save** (summary). Say what happened in a sentence; the app adds its
+the title, **Cut & save** (summary). Say what happened in a sentence; the app adds its
 version, the phone, what it did in the last two minutes, and the bout's marks
 and hits — never the footage. Send it by **Share**, **Copy**, or
 **GitHub**, which opens a new issue filled in and labelled `bug`. The app remembers

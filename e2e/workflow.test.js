@@ -975,10 +975,10 @@ describe('the summary, kept short', () => {
   });
 
   /** What the screen is for: choosing what goes in, and saving it. */
-  test('is headed Save', async ({ onTestFinished }) => {
+  test('is headed Cut & save', async ({ onTestFinished }) => {
     const app = await summing(onTestFinished);
 
-    expect(await app.page.locator('#export-heading').textContent()).toBe('Save');
+    expect(await app.page.locator('#export-heading').textContent()).toBe('Cut & save');
   });
 
   /** Sideways the list keeps the height, and the saving goes beside it. */
@@ -2543,7 +2543,7 @@ describe('opening a saved bout', () => {
  * Report a problem: what the referee says happened, with what the app knows
  * and what it did in the last two minutes — handed over by Share, Copy or as
  * a GitHub issue. Opened from Settings, or by pressing and holding the version
- * (start screen), the time on the picture (review) or the title, Save (summary).
+ * (start screen), the time on the picture (review) or the title, Cut & save (summary).
  */
 describe('reporting a problem', () => {
   test('opens on review by holding the time on the picture, knowing what led up to it', async ({ onTestFinished }) => {

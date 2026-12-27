@@ -8,6 +8,12 @@ One entry per chunk, newest first, marked with the chunk's own letter:
 
 See `.claude/skills/chunks/SKILL.md` for the agreement these letters come from.
 
+## 1.1.80
+
+- **D** — The summary is headed **Cut & save**: what it is for — choosing
+  what goes into the cut, and saving it. Pressing and holding the title still
+  opens Report a problem.
+
 ## 1.1.79
 
 - **D** — Nothing plays behind the summary's list any more. The last-touched
