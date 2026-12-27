@@ -8,6 +8,13 @@ One entry per chunk, newest first, marked with the chunk's own letter:
 
 See `.claude/skills/chunks/SKILL.md` for the agreement these letters come from.
 
+## 1.1.76
+
+- **D** — Report a problem in the same dress as the rest. **Share** first, on
+  a row of its own; **Copy** and **GitHub** (was "GitHub issue", an outlined
+  link that wrapped) under it, both buttons like every other. "What will be
+  sent" is a line to tap in the text's own size, not small print.
+
 ## 1.1.75
 
 - **D** — The saving panel in three stages, saying "Saved" only once it is.

@@ -703,7 +703,7 @@ export async function openApp(browser, { url, shareSheet = false }) {
     /** The report as it would be sent. */
     reportText: () => read(() => document.getElementById('report-text').textContent),
 
-    /** Where "GitHub issue" goes. */
+    /** Where "GitHub" goes: a new issue, filled in. */
     reportIssueUrl: () => read(() => document.getElementById('report-issue').href),
 
     /** Which way the review screen moves through a moment: 'Drag' or 'Step'. */

@@ -2590,6 +2590,43 @@ describe('reporting a problem', () => {
     expect(text).toContain('1 exchange');
   });
 
+  /** Share first and big; Copy and GitHub under it, as every button is. */
+  test('puts Share on a row of its own, above Copy and GitHub', async ({ onTestFinished }) => {
+    const app = await freshApp(onTestFinished);
+    await app.openReportFromSettings();
+
+    const looks = await app.page.evaluate(() => {
+      const probe = document.createElement('i');
+      probe.style.color = 'var(--accent)';
+      document.body.append(probe);
+      const accent = getComputedStyle(probe).color;
+      probe.remove();
+      const of = (id) => {
+        const element = document.getElementById(id);
+        const { top, bottom, width } = element.getBoundingClientRect();
+        return { top, bottom, width, text: element.textContent.trim(), cyan: getComputedStyle(element).backgroundColor === accent };
+      };
+      return { share: of('report-share'), copy: of('report-copy'), issue: of('report-issue') };
+    });
+    expect(looks.share.bottom).toBeLessThanOrEqual(looks.copy.top);
+    expect(Math.abs(looks.copy.top - looks.issue.top)).toBeLessThan(2);
+    expect(looks.share.width).toBeGreaterThan(looks.copy.width + looks.issue.width);
+    expect(looks.issue).toMatchObject({ text: 'GitHub', cyan: true });
+  });
+
+  /** What is sent can be looked at: a line to tap, not small print. */
+  test('offers what will be sent as a line to tap, in the text\'s own size', async ({ onTestFinished }) => {
+    const app = await freshApp(onTestFinished);
+    await app.openReportFromSettings();
+
+    const line = await app.page.evaluate(() => {
+      const summary = document.querySelector('#report details summary');
+      return { size: parseFloat(getComputedStyle(summary).fontSize), height: summary.getBoundingClientRect().height };
+    });
+    expect(line.size).toBeGreaterThanOrEqual(15);
+    expect(line.height).toBeGreaterThanOrEqual(40);
+  });
+
   test('opens from Settings, and carries what was typed', async ({ onTestFinished }) => {
     const app = await freshApp(onTestFinished);
     await app.openReportFromSettings();

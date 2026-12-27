@@ -125,8 +125,8 @@ orientation. The camera is fixed once a bout starts; the layout still turns.
 holding the version number (start screen), the time on the picture (review) or
 the title, **Save** (summary). Say what happened in a sentence; the app adds its
 version, the phone, what it did in the last two minutes, and the bout's marks
-and hits — never the footage. Send it by **Share**, **Copy**, or as a
-**GitHub issue**, which opens filled in and labelled `bug`. The app remembers
+and hits — never the footage. Send it by **Share**, **Copy**, or
+**GitHub**, which opens a new issue filled in and labelled `bug`. The app remembers
 only two minutes, in memory, so report straight away; if the problem is in the
 footage or the hits, **Save raw** the bout and send that too.
 
