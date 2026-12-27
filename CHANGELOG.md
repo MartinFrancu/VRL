@@ -8,6 +8,13 @@ One entry per chunk, newest first, marked with the chunk's own letter:
 
 See `.claude/skills/chunks/SKILL.md` for the agreement these letters come from.
 
+## 1.1.79
+
+- **D** — Nothing plays behind the summary's list any more. The last-touched
+  moment looped there at double speed, which could not be watched — only
+  distract. The list is on the plain dark ground now, and **Review**, beside
+  a mark, is where a moment is looked at.
+
 ## 1.1.78
 
 - **D** — On the summary, the button beside each mark says **Review**, not

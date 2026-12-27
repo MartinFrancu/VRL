@@ -19,7 +19,7 @@ import { cutBout, exchangeHolding, newBout, withExchange, withExchangeReplaced }
 import { boutFromRecord, boutRecord } from './app/bout/record.js';
 import { cut, durationOf, withHit, withoutLastHit } from './app/bout/exchange.js';
 import { HIT_TIMING, drawHits, pictureIn, toFrame } from './app/render/hits.js';
-import { isChosen, selectionOf, showing, startingChoice, toggled } from './app/bout/selection.js';
+import { isChosen, selectionOf, startingChoice, toggled } from './app/bout/selection.js';
 import { Capture } from './app/capture/capture.js';
 import { cameraClockUsable } from './app/capture/clock.js';
 import { heldDifferently } from './app/capture/held.js';
@@ -40,7 +40,7 @@ import { Seeker } from './app/render/seeker.js';
 import { endingMs, hitTally, reelFilename, reelLengthMs } from './app/render/reel.js';
 import { EventLog, issueUrl, reportText } from './app/report/report.js';
 
-const VERSION = '1.1.78';
+const VERSION = '1.1.79';
 
 const el = (id) => document.getElementById(id);
 
@@ -435,7 +435,6 @@ function endBout() {
   stopFilming();
   void capture.discard();
   leaveExchange();
-  emptyBehind();
   selection = null;
   for (const each of bout?.exchanges ?? []) {
     for (const take of each.takes) media.release(take.media);
@@ -838,10 +837,10 @@ function afterHitsChanged() {
  * The end of a bout: every exchange, and the marks in each, chosen for the
  * saved video.
  *
- * Reached by END. One section per exchange, each with a checkbox per mark.
- * Behind the list, the moment last ticked or unticked loops at double speed,
- * so the referee can see what they are choosing without leaving the list.
- * BACK carries on filming the same bout; End bout throws it away, asking first.
+ * Reached by END. One section per exchange, each with a checkbox per mark and
+ * Review beside it. Nothing plays behind the list: a moment at double speed
+ * behind it could not be watched, only distract.
+ * BACK carries on filming the same bout; Discard throws it away, asking first.
  */
 /**
  * The SBA's logo, for the corner of every saved video. Loaded up front and
@@ -875,12 +874,7 @@ el('export-title').addEventListener('keydown', (event) => {
   if (event.key === 'Enter') event.target.blur();
 });
 
-const behind = el('behind');
 let selection = null;
-/** The stretch the background is looping, or null when it is not. */
-let behindSpan = null;
-/** Which recording the background holds, so it is not reloaded needlessly. */
-let behindTake = null;
 /** Exchanges whose sections the referee has folded away. */
 const folded = new Set();
 
@@ -891,7 +885,6 @@ function openSummary() {
   folded.clear();
   renderPicks();
   screenIs('export');
-  playBehind();
 }
 
 /**
@@ -924,7 +917,6 @@ async function openSaved(file) {
     folded.clear();
     renderPicks();
     screenIs('export');
-    playBehind();
   } catch (error) {
     trace('could not open', error?.message ?? error);
     note.textContent = `Could not open it: ${error?.message ?? String(error)}`;
@@ -934,7 +926,6 @@ async function openSaved(file) {
 /** BACK from the summary: the bout is not over after all. */
 function carryOn() {
   trace('BACK from the summary');
-  stopBehind();
   startFilming();
 }
 
@@ -949,7 +940,6 @@ async function annotateFromSummary(exchangeIndex, markIndex) {
   trace('annotate from the summary', `exchange ${exchangeIndex + 1}, mark ${markIndex + 1}`);
   const chosen = bout?.exchanges[exchangeIndex];
   if (!chosen?.marks[markIndex]) return;
-  stopBehind();
 
   exchange = chosen;
   const measured = media.measureDurationMs(clip, { giveUpAfterMs: 3000 });
@@ -979,7 +969,6 @@ function backToSummary() {
   leaveExchange();
   renderPicks();
   screenIs('export');
-  playBehind();
 }
 
 /** The footage behind a take, wherever in the bout it is. */
@@ -1004,7 +993,6 @@ function boutBytes() {
 function renderPicks() {
   const picks = el('picks');
   picks.innerHTML = '';
-  const playing = showing(selection, bout);
 
   bout.exchanges.forEach((each, exchangeIndex) => {
     const item = document.createElement('li');
@@ -1026,7 +1014,6 @@ function renderPicks() {
     each.marks.forEach((mark, markIndex) => {
       const row = document.createElement('li');
       const label = document.createElement('label');
-      label.classList.toggle('showing', mark.id === playing);
       const box = document.createElement('input');
       box.type = 'checkbox';
       box.checked = isChosen(selection, mark.id);
@@ -1035,7 +1022,6 @@ function renderPicks() {
       box.addEventListener('change', () => {
         selection = toggled(selection, bout, mark.id);
         renderPicks();
-        playBehind();
       });
       const number = document.createElement('span');
       // Its number alone: where in the exchange it fell does not help choose it.
@@ -1089,85 +1075,6 @@ function renderLength() {
   el('export-save').disabled = chosen === 0 || !canRecordReel();
   // The raw files are the whole bout, whatever is ticked.
   el('export-raw').disabled = false;
-}
-
-/**
- * Loop the moment last touched, at double speed, behind the list.
- *
- * Double speed because it is there to be recognised, not studied — a moment
- * seen whole in a second and a bit is enough to know which one it is. The
- * moment can be in any exchange, so the background switches recording when it
- * has to.
- */
-function playBehind() {
-  const id = showing(selection, bout);
-  const holder = id ? exchangeHolding(bout, id) : null;
-  if (!holder) return stopBehind();
-  const take = holder.takes[0];
-  if (behindTake !== take.id) {
-    behind.src = media.urlOf(take.media);
-    behindTake = take.id;
-  }
-  behindSpan = cut(holder, [id], { leadMs, tailMs }).spans[0];
-  behind.muted = true;
-  behind.defaultPlaybackRate = 2;
-  behind.playbackRate = 2;
-  behind.currentTime = behindSpan.fromMs / 1000;
-  behind.play().catch(() => {});
-  loopBehind();
-}
-
-/** Back to the start of the stretch whenever the end is passed. */
-function loopBehind() {
-  const check = () => {
-    if (!behindSpan) return;
-    if (behind.currentTime * 1000 >= behindSpan.toMs || behind.ended) {
-      behind.currentTime = behindSpan.fromMs / 1000;
-      behind.play().catch(() => {});
-    }
-    paintBehindHits();
-    if (behind.requestVideoFrameCallback) behind.requestVideoFrameCallback(check);
-    else requestAnimationFrame(check);
-  };
-  check();
-}
-
-/**
- * The looping moment's hits, over the background, timed by where the
- * background actually is — the same drawing review and the saved video use.
- */
-function paintBehindHits() {
-  const layer = el('behind-hits');
-  const ratio = window.devicePixelRatio || 1;
-  const width = Math.round(layer.clientWidth * ratio);
-  const height = Math.round(layer.clientHeight * ratio);
-  if (layer.width !== width || layer.height !== height) {
-    layer.width = width;
-    layer.height = height;
-  }
-  const paper = layer.getContext('2d');
-  paper.clearRect(0, 0, width, height);
-  if (!behindSpan?.hits?.length) return;
-
-  const picture = pictureIn(
-    { left: 0, top: 0, width, height },
-    { width: behind.videoWidth, height: behind.videoHeight }
-  );
-  if (picture) drawHits(paper, behindSpan.hits, behind.currentTime * 1000, picture, 1, hitTiming);
-}
-
-function stopBehind() {
-  behindSpan = null;
-  behind.pause();
-  paintBehindHits();
-}
-
-/** Forget the background's footage entirely, when the bout is let go of. */
-function emptyBehind() {
-  stopBehind();
-  behindTake = null;
-  behind.removeAttribute('src');
-  behind.load();
 }
 
 // ------------------------------------------------- saving the marked moments
@@ -1245,7 +1152,6 @@ function closeSaving() {
   delete el('saving').dataset['stage'];
   el('saving').hidden = true;
   el('saving-stop').textContent = 'Stop';
-  if (document.body.dataset['screen'] === 'export') playBehind();
 }
 
 /**
@@ -1292,8 +1198,6 @@ async function saveReel() {
 
   const chosen = selection.chosen;
   const plan = cutBout(bout, chosen, { leadMs, tailMs });
-  // The background would be decoding alongside the recording for nothing.
-  stopBehind();
   const totalMs = reelLengthMs(plan, endCardMs(plan));
 
   const mine = new AbortController();
@@ -1371,7 +1275,6 @@ async function saveReel() {
 async function saveRaw() {
   if (!bout || !selection || saving) return;
   trace('Save raw');
-  stopBehind();
   const mine = new AbortController();
   saving = mine;
   const stopped = mine.signal;
@@ -1874,7 +1777,6 @@ for (const [input, get, set] of [
     if (exchange && document.body.dataset['screen'] === 'review') select(current);
     if (bout && selection && document.body.dataset['screen'] === 'export') {
       renderPicks();
-      playBehind();
     }
   });
 }

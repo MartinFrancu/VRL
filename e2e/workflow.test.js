@@ -1439,8 +1439,8 @@ describe('placing hits', () => {
 });
 
 /**
- * The summary: every exchange of the bout, a checkbox per mark, and behind the
- * list the moment last touched, looping at double speed.
+ * The summary: every exchange of the bout, a checkbox per mark, and nothing
+ * playing behind the list.
  */
 describe('the summary', () => {
   const leadMs = 500;
@@ -1517,23 +1517,20 @@ describe('the summary', () => {
   });
 
   /**
-   * The moment looping behind the list shows its hits, the same as review and
-   * the saved video — so what is being chosen is seen with its annotations.
-   * Watched long enough for the loop to come round to the hit at least once.
+   * Nothing plays behind the list: a moment at double speed behind a list
+   * could not be watched, only distract. Review, beside a mark, is where a
+   * moment is looked at.
    */
-  test('shows the hits of the moment looping behind the list', async ({ onTestFinished }) => {
-    const app = await freshApp(onTestFinished);
-    await filmBout(app, 2, { spacingMs: 700 });
-    await app.review();
-    await app.selectTab(1);
-    await app.annotate('red');
-    await app.tapPictureAt(0.3, 0.4);
-    await app.doneHits();
+  test('plays nothing behind the list', async ({ onTestFinished }) => {
+    const app = await summedUp(onTestFinished);
+    await app.toggleMark(2, 2);
 
-    await app.openSummary();
-
-    expect(await app.showingMark()).toEqual({ exchange: 1, mark: 2 });
-    expect(await app.behindShowsRedAt(0.3, 0.4)).toBe(true);
+    const behind = await app.page.evaluate(() => ({
+      videos: document.querySelectorAll('#export video').length,
+      canvases: document.querySelectorAll('#export canvas').length,
+      highlighted: document.querySelectorAll('#picks label.showing').length,
+    }));
+    expect(behind).toEqual({ videos: 0, canvases: 0, highlighted: 0 });
   });
 
   test('offers nothing to save when nothing is ticked', async ({ onTestFinished }) => {
@@ -1544,32 +1541,6 @@ describe('the summary', () => {
 
     expect(await app.ticked()).toEqual([false, false, false, false, false]);
     expect(await app.exportSaveOffered()).toBe(false);
-  });
-
-  /**
-   * Behind the list, the moment last touched loops at double speed — from its
-   * own exchange's recording, whichever that is. Sampled for longer than the
-   * stretch takes to play, so a loop that ran off the end of its stretch
-   * instead of going back would show up here.
-   */
-  test('loops the last touched moment behind the list, at double speed', async ({ onTestFinished }) => {
-    const app = await summedUp(onTestFinished);
-
-    await app.toggleMark(2, 2);
-    expect(await app.showingMark()).toEqual({ exchange: 2, mark: 2 });
-
-    const samples = [];
-    for (let i = 0; i < 12; i++) {
-      samples.push(await app.behind());
-      await app.film(120);
-    }
-
-    expect(samples.every((sample) => sample.rate === 2)).toBe(true);
-    expect(samples.some((sample) => !sample.paused)).toBe(true);
-    // The second mark of the second exchange was taken about 1.4s into it.
-    const spread = samples.map((sample) => sample.atMs);
-    expect(Math.min(...spread)).toBeGreaterThan(1_400 - leadMs - 400);
-    expect(Math.max(...spread)).toBeLessThan(1_400 + tailMs + 500);
   });
 });
 

@@ -66,9 +66,9 @@ moment it was placed.
 and a dot for each hit on them. The annotated marks start ticked, since they
 are the ones that matter — or all of them, if nothing was annotated. **Review**
 beside a mark opens it on the review screen to annotate, and Back or Done
-comes back with the ticks as they were and that mark ticked; tick or untick any others; whichever mark was last
-ticked or unticked loops behind the list at double speed, with its hits, so
-you can see what you are choosing. **Save cut** makes one short video of the whole bout — the ticked
+comes back with the ticks as they were and that mark ticked; tick or untick
+any others. Nothing plays behind the list — Review is where a moment is looked
+at. **Save cut** makes one short video of the whole bout — the ticked
 moments, exchange by exchange, dipping briefly to black between each, with the
 SBA logo in the top-left corner; it opens straight on its first picture. After the last
 moment it fades onto a charcoal card: whatever is typed in the **title** field,
