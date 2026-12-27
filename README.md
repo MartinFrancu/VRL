@@ -64,7 +64,7 @@ moment it was placed.
 
 **Summary** — reached by **End**, with **Back** and **Settings** at the top. Every exchange of the bout, each with its marks
 and a dot for each hit on them. The annotated marks start ticked, since they
-are the ones that matter — or all of them, if nothing was annotated. **Mark**
+are the ones that matter — or all of them, if nothing was annotated. **Review**
 beside a mark opens it on the review screen to annotate, and Back or Done
 comes back with the ticks as they were and that mark ticked; tick or untick any others; whichever mark was last
 ticked or unticked loops behind the list at double speed, with its hits, so

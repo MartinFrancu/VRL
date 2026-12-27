@@ -8,6 +8,12 @@ One entry per chunk, newest first, marked with the chunk's own letter:
 
 See `.claude/skills/chunks/SKILL.md` for the agreement these letters come from.
 
+## 1.1.78
+
+- **D** — On the summary, the button beside each mark says **Review**, not
+  Mark: it opens the mark on the review screen, to look at it or to mark its
+  hits. Mark under the review picture keeps its name.
+
 ## 1.1.77
 
 - **R** — Three ideas for after the first release, in the backlog, smallest

@@ -922,13 +922,14 @@ describe('the summary, kept short', () => {
   });
 
   /** Mark, a verb: marking the hits on it now, and maybe drawing on it later. */
-  test('gives the tick and Mark half a row each', async ({ onTestFinished }) => {
+  /** Review: it opens the mark on the review screen, to look at or to mark its hits. */
+  test('gives the tick and Review half a row each', async ({ onTestFinished }) => {
     const app = await summing(onTestFinished);
 
     const tick = await box(app, '#picks ul li label');
     const mark = await box(app, '#picks ul li .edit');
     expect(Math.abs(mark.width - tick.width)).toBeLessThan(2);
-    expect(await app.page.locator('#picks ul li .edit').first().textContent()).toBe('Mark');
+    expect(await app.page.locator('#picks ul li .edit').first().textContent()).toBe('Review');
   });
 
   test('says how many of an exchange\'s marks are chosen', async ({ onTestFinished }) => {
