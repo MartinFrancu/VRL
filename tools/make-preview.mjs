@@ -19,10 +19,10 @@
 // The code is copied byte for byte. A test build that differs from the branch
 // in any way that matters would be worse than no test build at all.
 
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { execFileSync } from 'node:child_process';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { recolourLogo } from './recolour-logo.mjs';
@@ -38,8 +38,17 @@ const version = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).ver
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true });
 
-// The app, exactly as it is on the branch.
-for (const file of ['index.html', 'solo.js', 'sw.js', 'manifest.webmanifest', 'qr.svg']) {
+// The app, exactly as it is on the branch: every file the service worker
+// keeps for offline, taken from its own list — not a list kept here as well,
+// which once left a new file out (the beer QR, 1.1.86): a question mark on the
+// phone, and an offline cache that could not install, one file short. The
+// icons and the logo are copied too, and the icons then made blue below.
+const shell = readFileSync(join(ROOT, 'sw.js'), 'utf8').match(/const SHELL = \[([\s\S]*?)\];/);
+if (!shell) throw new Error("sw.js: no SHELL list to copy the app's files from");
+// And the service worker itself, which is not in its own list.
+const files = ['sw.js', ...[...shell[1].matchAll(/'\.\/([^']*)'/g)].map((found) => found[1]).filter(Boolean)];
+for (const file of files) {
+  mkdirSync(dirname(join(OUT, file)), { recursive: true });
   cpSync(join(ROOT, file), join(OUT, file));
 }
 cpSync(join(ROOT, 'app'), join(OUT, 'app'), { recursive: true });
@@ -124,3 +133,8 @@ writeFileSync(
 );
 
 console.log(`\n  preview of ${version} written to preview/`);
+
+// Every file the offline cache asks for is in the build, or the build fails
+// here rather than on a phone.
+const missing = files.filter((file) => !existsSync(join(OUT, file)));
+if (missing.length) throw new Error(`the test build is missing ${missing.join(', ')}`);

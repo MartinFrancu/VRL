@@ -8,6 +8,16 @@ One entry per chunk, newest first, marked with the chunk's own letter:
 
 See `.claude/skills/chunks/SKILL.md` for the agreement these letters come from.
 
+## 1.1.87
+
+- **B** — The test build had no beer QR: a question mark instead, on the
+  phone. The script that makes the test build at /next/ copied the app's files
+  from a list of its own, and the new QR was not on it — so the build was one
+  file short, and its offline cache, which asks for that file, could not
+  install. It now copies every file the service worker keeps for offline,
+  from the service worker's own list, and fails the build if one is missing.
+  The live app was never affected: it is published from the files as they are.
+
 ## 1.1.86
 
 - **D** — Settings & help is short now: **Report a problem** on top, then four
