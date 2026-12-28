@@ -327,9 +327,9 @@ describe('getting a bout filmed', () => {
 });
 
 /**
- * Settings and help are one screen, opened by the gear wherever it is. In the
- * order somebody needs them: reporting a problem, the one choice a referee
- * makes, the sliders folded away, then how to use it, diagnostics last.
+ * Settings and help are one screen, opened by the gear wherever it is. Report
+ * a problem first, a tap away; then Settings, How to use it, Diagnostics and
+ * the beer, each folded, so the screen is short until something is asked for.
  */
 describe('settings and help, on one screen', () => {
   async function opened(onCleanup) {
@@ -339,39 +339,69 @@ describe('settings and help, on one screen', () => {
     return app;
   }
 
-  test('puts Report a problem first, then Drag or Step, then the sliders folded away, then the help', async ({
+  test('puts Report a problem first, then Settings, How to use it, Diagnostics and the beer, each folded', async ({
     onTestFinished,
   }) => {
     const app = await opened(onTestFinished);
 
-    const order = await app.page.evaluate(() => {
-      const top = (selector) => document.querySelector(selector).getBoundingClientRect().top;
+    const screen = await app.page.evaluate(() => {
+      const panels = ['settings-panel', 'how-to', 'diagnostics', 'beer'];
+      const top = (id) => document.getElementById(id).getBoundingClientRect().top;
       return {
-        report: top('#report-open'),
-        flip: top('#scrub-flip'),
-        more: top('#more-settings'),
-        howTo: top('#how-to'),
-        diagnostics: top('#diagnostics'),
-        moreOpen: document.getElementById('more-settings').open,
-        diagnosticsOpen: document.getElementById('diagnostics').open,
-        slidersShowing: document.getElementById('lead').checkVisibility(),
+        order: ['report-open', ...panels].sort((a, b) => top(a) - top(b)),
+        open: panels.filter((id) => document.getElementById(id).open),
+        showing: ['scrub-flip', 'lead', 'hit-lead'].filter((id) => document.getElementById(id).checkVisibility()),
       };
     });
-    expect(order.report).toBeLessThan(order.flip);
-    expect(order.flip).toBeLessThan(order.more);
-    expect(order.more).toBeLessThan(order.howTo);
-    expect(order.howTo).toBeLessThan(order.diagnostics);
-    expect(order.moreOpen).toBe(false);
-    expect(order.diagnosticsOpen).toBe(false);
-    expect(order.slidersShowing).toBe(false);
+    expect(screen).toEqual({
+      order: ['report-open', 'settings-panel', 'how-to', 'diagnostics', 'beer'],
+      open: [],
+      showing: [],
+    });
   });
 
-  test('opens the sliders on asking', async ({ onTestFinished }) => {
+  /** Everything that can be set, in one place: no fold inside the fold. */
+  test('opens Settings on asking: Drag or Step and every slider', async ({ onTestFinished }) => {
     const app = await opened(onTestFinished);
 
-    await app.page.locator('#more-settings summary').click();
+    await app.page.locator('#settings-panel summary').click();
 
-    expect(await app.page.evaluate(() => document.getElementById('lead').checkVisibility())).toBe(true);
+    expect(
+      await app.page.evaluate(() => ({
+        showing: ['scrub-flip', 'lead', 'tail', 'hit-lead', 'hit-tail'].every((id) =>
+          document.getElementById(id).checkVisibility()
+        ),
+        foldInside: document.querySelectorAll('#settings-panel details').length,
+      }))
+    ).toEqual({ showing: true, foldInside: 0 });
+  });
+
+  /** Like the app? A QR for another phone to scan, and the link itself for this one. */
+  test('offers a beer: a QR and a link to Revolut', async ({ onTestFinished }) => {
+    const app = await opened(onTestFinished);
+
+    await app.page.locator('#beer summary').click();
+
+    expect(await app.page.locator('#beer summary').textContent()).toBe('Like the app? Buy me a 🍺');
+    expect(
+      await app.page.evaluate(() => {
+        const qr = document.querySelector('#beer img');
+        const link = document.querySelector('#beer a');
+        return {
+          qr: qr.getAttribute('src'),
+          drawn: qr.complete && qr.naturalWidth > 0,
+          link: link.href,
+          leaves: link.target,
+          says: link.textContent,
+        };
+      })
+    ).toEqual({
+      qr: 'beer-qr.svg',
+      drawn: true,
+      link: 'https://revolut.me/marting9mh',
+      leaves: '_blank',
+      says: 'Open Revolut',
+    });
   });
 
   /** A switch of two, the chosen one lit, and a picture of what it does. */
@@ -385,6 +415,7 @@ describe('settings and help, on one screen', () => {
       }));
     expect(await shown()).toEqual({ on: 'drag', drag: true, step: false });
 
+    await app.openSettingsPanel();
     await app.page.locator('#scrub-flip button[data-mode="step"]').click();
 
     expect(await shown()).toEqual({ on: 'step', drag: false, step: true });
@@ -646,6 +677,7 @@ describe('stepping frame by frame', () => {
     expect(await app.page.locator('#scrub-mode').count()).toBe(0);
 
     await app.page.locator('#review-settings').click();
+    await app.openSettingsPanel();
     await app.page.locator('#scrub-flip button[data-mode="step"]').click();
     await app.page.locator('#help-close').click();
     const start = await app.positionMs();
@@ -667,6 +699,7 @@ describe('stepping frame by frame', () => {
       });
 
     await app.page.locator('#review-settings').click();
+    await app.openSettingsPanel();
     await app.page.locator('#scrub-flip button[data-mode="step"]').click();
     expect(await shown()).toBeNull();
     await app.page.locator('#help-close').click();
@@ -675,6 +708,7 @@ describe('stepping frame by frame', () => {
     await app.page.waitForFunction(() => document.getElementById('scrub-show').hidden, undefined, { timeout: 3000 });
 
     await app.page.locator('#review-settings').click();
+    await app.openSettingsPanel();
     await app.page.locator('#scrub-flip button[data-mode="drag"]').click();
     await app.page.locator('#help-close').click();
     expect(await shown()).toBe('drag');
@@ -694,6 +728,7 @@ describe('stepping frame by frame', () => {
   test('lets taps through while it shows', async ({ onTestFinished }) => {
     const app = await reviewing(onTestFinished);
     await app.page.locator('#review-settings').click();
+    await app.openSettingsPanel();
     await app.page.locator('#scrub-flip button[data-mode="step"]').click();
     await app.page.locator('#help-close').click();
     const start = await app.positionMs();
@@ -963,6 +998,28 @@ describe('the saving panel, in three stages', () => {
     expect(await app.reportText()).toMatch(/preview: no picture/);
   });
 
+  /**
+   * Once a cut is saved, and only then — not while it is made, not before it
+   * is handed over, never in the video — a small card: the beer, tappable.
+   */
+  test('asks for a beer once a cut is saved, and not before', async ({ onTestFinished }) => {
+    const app = await saving(onTestFinished);
+    expect(await app.page.locator('#saving-beer').isVisible()).toBe(false);
+    await readyFor(app);
+    expect(await app.page.locator('#saving-beer').isVisible()).toBe(false);
+
+    await app.page.locator('#saving-share').click();
+    await app.page.waitForFunction(() => document.getElementById('saving').dataset.stage === 'saved');
+
+    expect(await app.page.locator('#saving-beer').isVisible()).toBe(true);
+    expect(await app.page.locator('#saving-beer').textContent()).toContain('Like the app? Buy me a 🍺');
+    expect(await app.page.evaluate(() => document.getElementById('saving-beer').href)).toBe(
+      'https://revolut.me/marting9mh'
+    );
+    await app.page.locator('#saving-stop').click();
+    expect(await app.page.locator('#saving-beer').isVisible()).toBe(false);
+  });
+
   test('calls the raw files ready, not a video', async ({ onTestFinished }) => {
     const app = await openApp(browser, { url: server.url, shareSheet: true });
     onTestFinished(() => app.close());
@@ -974,6 +1031,21 @@ describe('the saving panel, in three stages', () => {
     expect((await panel(app)).title).toBe('Files ready');
     // A zip has nothing to play.
     expect(await app.page.locator('#saving-preview').isVisible()).toBe(false);
+  });
+
+  /** The beer is for a cut saved, not for the raw files handed over. */
+  test('asks for no beer once the raw files are saved', async ({ onTestFinished }) => {
+    const app = await openApp(browser, { url: server.url, shareSheet: true });
+    onTestFinished(() => app.close());
+    await filmBout(app, 1);
+    await app.openSummary();
+    await app.page.locator('#export-raw').click();
+    await readyFor(app);
+
+    await app.page.locator('#saving-share').click();
+    await app.page.waitForFunction(() => document.getElementById('saving').dataset.stage === 'saved');
+
+    expect(await app.page.locator('#saving-beer').isVisible()).toBe(false);
   });
 });
 

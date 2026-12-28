@@ -554,6 +554,15 @@
       #saving .row > * { box-sizing: border-box; width: 100%; }
       #saving-share, #saving-download, #saving-new { padding: 16px; font-size: 17px; }
       #saving .file { display: block; margin-top: 6px; font-size: 13px; }
+      /* After a cut is saved: the beer, small, and the whole card a link. */
+      #saving-beer {
+        display: flex; align-items: center; gap: 12px; margin: 4px 0 14px; padding: 10px;
+        border: 1px solid var(--rule); border-radius: 12px; color: var(--ink);
+      }
+      #saving-beer[hidden] { display: none; }
+      #saving-beer img { width: 64px; height: 64px; flex: none; padding: 4px; background: #fff; border-radius: 6px; }
+      #saving-beer span { font-size: 15px; line-height: 1.3; }
+      #saving-beer small { display: block; color: var(--faded); font-size: 13px; }
       #saving-preview {
         width: 100%; height: auto; max-height: 48vh; margin: 0 0 14px; border-radius: 10px;
         background: #000; object-fit: contain;
@@ -742,7 +751,17 @@
       #help details { margin-top: 22px; border: 1px solid #ffffff1f; border-radius: 12px; padding: 0 14px; }
       #help summary { padding: 14px 0; font-weight: 700; color: var(--ink); cursor: pointer; }
       #help details[open] { padding-bottom: 14px; }
-      #report-open + h2 { margin-top: 24px; }
+      /* The four parts, one under another, close together; Report above them. */
+      #help details.panel { margin-top: 12px; }
+      #report-open + details.panel { margin-top: 16px; }
+      #help details.panel > summary { font-size: 17px; }
+      #help details.panel > summary + h2 { margin-top: 2px; }
+      #beer .qr { margin: 4px auto 12px; padding: 8px; box-sizing: content-box; border-radius: 10px; }
+      #beer .pay, #saving-beer { text-decoration: none; }
+      #beer .pay {
+        display: block; text-align: center; padding: 14px; border-radius: 12px;
+        background: var(--accent); color: #06232a; font-weight: 700;
+      }
       #help h3 { font-size: 13px; font-weight: 600; color: var(--faded); margin: 6px 0 8px; }
       #help .tune + h3 { margin-top: 16px; }
       #diag-body {
@@ -905,6 +924,12 @@
         <h3 id="saving-title">Creating the video</h3>
         <p id="saving-text">It plays them through to record them, so it takes as long as they last.</p>
         <div id="saving-bar"><i></i></div>
+        <!-- Once a cut is saved, and only then: never while it is made, never
+             in the video itself. -->
+        <a id="saving-beer" href="https://revolut.me/marting9mh" target="_blank" rel="noopener" hidden>
+          <img src="beer-qr.svg" alt="QR code for Revolut" width="64" height="64" />
+          <span>Like the app? Buy me a 🍺<small>Tap, or scan with another phone</small></span>
+        </a>
         <!-- The cut itself, once it is made: played over and over, so it is
              seen before it is handed over. Not for the raw zip. -->
         <video id="saving-preview" playsinline muted loop hidden></video>
@@ -972,6 +997,10 @@
 
         <button id="report-open">Report a problem</button>
 
+        <!-- Each part folded, so the screen is short until something is asked
+             for — and left as it was, open or folded, until the page reloads. -->
+        <details id="settings-panel" class="panel">
+        <summary>Settings</summary>
         <h2>Moving through a moment</h2>
         <div class="flip" id="scrub-flip" role="group" aria-label="Moving through a moment">
           <button data-mode="drag">Drag</button>
@@ -1000,10 +1029,6 @@
           <figcaption>Tap the left or right half of the picture for a frame back or on. Dragging still works too.</figcaption>
         </figure>
 
-        <!-- Set once, before a tournament, if ever: folded, so nobody new to it
-             lands on a page of sliders. -->
-        <details id="more-settings">
-          <summary>More settings</summary>
           <h3>How much to show either side of a mark</h3>
           <div class="tune">
             <label>before <input id="lead" type="range" min="500" max="4000" step="100" /><span id="lead-value"></span></label>
@@ -1016,7 +1041,8 @@
           </div>
         </details>
 
-        <h2 id="how-to">How to use it</h2>
+        <details id="how-to" class="panel">
+        <summary>How to use it</summary>
         <ol>
           <li>Point it at the fight and press <b>Start</b>. Hold the phone the way you want to film <b>before</b> you press it.</li>
           <li><b>Tap the picture</b> whenever you see something worth a second look. It keeps filming, and you can mark as often as you like.</li>
@@ -1075,10 +1101,20 @@
           runs with no internet at all, like this one does.
         </p>
 
+        </details>
+
         <!-- For the afternoon something goes wrong, not for the afternoon it works. -->
-        <details id="diagnostics">
+        <details id="diagnostics" class="panel">
           <summary>Diagnostics</summary>
           <div id="diag-body"></div>
+        </details>
+
+        <!-- Last, and folded: there for whoever wants it. A QR for another phone
+             to scan, and the link itself for this one. -->
+        <details id="beer" class="panel">
+          <summary>Like the app? Buy me a 🍺</summary>
+          <img class="qr" src="beer-qr.svg" alt="QR code for Revolut" width="180" height="180" />
+          <a class="pay" href="https://revolut.me/marting9mh" target="_blank" rel="noopener">Open Revolut</a>
         </details>
       </div>
     </div>

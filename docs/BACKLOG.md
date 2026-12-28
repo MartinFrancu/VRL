@@ -41,7 +41,7 @@ first release on purpose: none is needed to referee a bout, and each wants its
 own design round before anything is built.
 
 - **How much of each mark goes into the cut, mark by mark.** It can already be
-  set for every mark at once: Settings → More settings → "How much to show
+  set for every mark at once: Settings & help → Settings → "How much to show
   either side of a mark" sets both what Review shows and what Save cut takes.
   What is missing is changing it for one mark — a longer run-up on this one, a
   shorter tail on that. The smallest of the three, but it changes what a mark

@@ -40,7 +40,7 @@ import { Seeker } from './app/render/seeker.js';
 import { endingMs, hitTally, reelFilename, reelLengthMs } from './app/render/reel.js';
 import { EventLog, issueUrl, reportText } from './app/report/report.js';
 
-const VERSION = '1.1.85';
+const VERSION = '1.1.86';
 
 const el = (id) => document.getElementById(id);
 
@@ -1202,6 +1202,7 @@ function closeSaving() {
   el('saving-new').hidden = true;
   const preview = el('saving-preview');
   previewShowing += 1;
+  el('saving-beer').hidden = true;
   preview.pause();
   preview.hidden = true;
   preview.removeAttribute('src');
@@ -1235,6 +1236,8 @@ function showSaved(how = 'shared') {
   el('saving-share').hidden = true;
   el('saving-download').hidden = true;
   el('saving-new').hidden = false;
+  // A cut saved, not the raw files: the moment to ask for a beer.
+  el('saving-beer').hidden = !ready.file.type.startsWith('video/');
 }
 
 /** New bout, from the saved panel: this one is safe, so no asking. */

@@ -12,7 +12,7 @@
 // and the next opening has the new version. A version behind is a fair price
 // for never waiting.
 
-const CACHE = 'vrl-v13';
+const CACHE = 'vrl-v14';
 
 const SHELL = [
   './',
@@ -39,6 +39,7 @@ const SHELL = [
   './app/store/zip.js',
   './manifest.webmanifest',
   './qr.svg',
+  './beer-qr.svg',
   // Stamped into the corner of every saved video, offline too.
   './logo.png',
   './icon-180.png',

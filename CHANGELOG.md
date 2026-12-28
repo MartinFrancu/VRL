@@ -8,6 +8,17 @@ One entry per chunk, newest first, marked with the chunk's own letter:
 
 See `.claude/skills/chunks/SKILL.md` for the agreement these letters come from.
 
+## 1.1.86
+
+- **D** — Settings & help is short now: **Report a problem** on top, then four
+  folded parts — **Settings** (Drag or Step, and every slider, with no fold
+  inside it), **How to use it**, **Diagnostics**, and last **Like the app? Buy
+  me a 🍺**, a QR for another phone to scan and **Open Revolut** for this one.
+  A part left open stays open until the page reloads. Once a cut is saved —
+  not while it is made, not for the raw files, never in the video — the saving
+  panel shows the same as a small card, the whole of it a link. The offline
+  cache takes the new QR.
+
 ## 1.1.85
 
 - **R** — Two more in the backlog: the camera-clock test that fails now and

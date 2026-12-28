@@ -703,6 +703,16 @@ export async function openApp(browser, { url, shareSheet = false }) {
         { ms, fx, fy }
       ),
 
+    /**
+     * Open the Settings panel on the Settings & help screen, by its heading —
+     * unless it is open already: it stays as it was left.
+     */
+    async openSettingsPanel() {
+      if (!(await page.evaluate(() => document.getElementById('settings-panel').open))) {
+        await page.locator('#settings-panel summary').click();
+      }
+    },
+
     /** The review player plays normally again. */
     unstall: () => page.evaluate(() => delete document.getElementById('clip').play),
 

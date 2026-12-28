@@ -17,8 +17,14 @@ the browser: that is where it runs full screen, and where it works **with no
 signal at all**. A sports hall's internet is not something to depend on.
 
 To put it on somebody else's phone, open **Settings** on the first screen —
-there is a QR near the bottom. They point their camera at it. Their phone needs a signal
+there is a QR under **How to use it**. They point their camera at it. Their phone needs a signal
 for that one load and never again.
+
+**Settings** opens on **Report a problem**, then four parts, each folded until
+tapped: **Settings** (Drag or Step, and the sliders), **How to use it**,
+**Diagnostics**, and last **Like the app? Buy me a 🍺** — a QR and a link to
+Revolut. The same small card shows on the saving panel once a cut is saved, and
+never in the video.
 
 ## Using it
 
@@ -47,16 +53,16 @@ goes. Taps still mark through it.
 **Review** — the numbered marks along the top with **Back**, the picture, and
 under it **Mark** and **Settings**. **Drag your thumb across the picture** to move
 through the moment; the full width is the whole window, which works out finer
-than one frame per pixel. Or choose **Step** in **Settings** — the switch at
-its top shows what each does: a tap on the left half then goes back one frame,
+than one frame per pixel. Or choose **Step** under **Settings**, in
+**Settings** — the switch there shows what each does: a tap on the left half then goes back one frame,
 on the right half forward one (dragging still works). The phone remembers it. Each mark shows
-about a second and a half before it and a second after — adjustable under
-**More settings** in **Settings**. **Mark** is for marking the hits on the mark on screen: **tap the
+about a second and a half before it and a second after — adjustable in the
+same place. **Mark** is for marking the hits on the mark on screen: **tap the
 picture where each hit landed**. A bar offers Red or Blue for each hit, Undo
 for the last one, and Done. Drag to find the frame first; the hit goes in at
 the moment on screen, and shows over the picture as a ring in the fighter's
 colour that comes up just before the moment — 0.08s, two or three frames — and
-fades over the half-second after; both adjustable under **More settings**, and
+fades over the half-second after; both adjustable there too, and
 kept on the phone. Any number of hits per mark. A dot on a mark's number means it has
 hits, and the saved video shows every hit the same way, at the spot and the
 moment it was placed.
