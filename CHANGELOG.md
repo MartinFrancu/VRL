@@ -8,6 +8,12 @@ One entry per chunk, newest first, marked with the chunk's own letter:
 
 See `.claude/skills/chunks/SKILL.md` for the agreement these letters come from.
 
+## 1.1.85
+
+- **R** — Two more in the backlog: the camera-clock test that fails now and
+  then on GitHub (and why not to fix it by letting it accept either clock),
+  and the options for better video quality. Nothing in the app changes.
+
 ## 1.1.84
 
 - **D** — The cut playing in the saving panel says in the report what it did:

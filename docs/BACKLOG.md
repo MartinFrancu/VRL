@@ -113,3 +113,23 @@ own design round before anything is built.
   more than a phone will hold, and the app being closed loses all of it.
   Diagnostics shows how much is held (it was on the summary until 1.1.70), so a
   real tournament can say whether this bites before Store is built.
+
+- **The camera-clock test fails now and then on GitHub.** "places the marks by
+  the camera's clock where it runs" failed once (1.1.84's run, passed when run
+  again): on GitHub's slower machine the test camera's clock was judged not to
+  run, so the app — rightly — placed the marks by the page clock, and the test
+  expects the camera's. Not to be fixed by teaching the test both answers (a
+  fork in a test is a test that cannot fail); better to find why the test
+  camera's clock does not always run there, and make it run — or give that
+  test a camera whose clock is known to.
+
+- **Video quality.** A saved cut is 1080×1920 at about 7 Mbps, baseline H.264,
+  and close up it is soft and blocky. The one complaint so far came from a clip
+  seen in a Signal chat, which compresses it again — sending it as a file
+  instead avoids that. Options, cheapest first: record the cut at 12–16 Mbps
+  rather than 6 (it is compressed twice — once filming, once cutting — and
+  loses each time; files about double); film at about 16 Mbps rather than 8
+  (sharper source for the cut and for Save raw, but a bout is held in memory,
+  so it halves how long one can run — try on a phone first); and only if the
+  hall is dark, 30 fps rather than 60 (cleaner pictures, more blur in fast
+  moves, fewer frames to step through).
