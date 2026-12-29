@@ -8,6 +8,17 @@ One entry per chunk, newest first, marked with the chunk's own letter:
 
 See `.claude/skills/chunks/SKILL.md` for the agreement these letters come from.
 
+## 1.1.88
+
+- **D** — On an iPhone the cut's preview stayed black, then went: an iPhone
+  starts a video on its own only straight after a touch, and the cut is ready
+  seconds after Save cut was tapped — the report said so ("not allowed by
+  the user agent"). Refused like that, the preview now waits with **▶ Play**
+  over it, a tap on which is a touch, and loops from there; it is no longer
+  taken away for want of a picture. Taken away still where the phone cannot
+  play the file, or plays it and shows nothing. The report says whether it
+  started on its own or after a tap.
+
 ## 1.1.87
 
 - **B** — The test build had no beer QR: a question mark instead, on the

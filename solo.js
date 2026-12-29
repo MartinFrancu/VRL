@@ -40,7 +40,7 @@ import { Seeker } from './app/render/seeker.js';
 import { endingMs, hitTally, reelFilename, reelLengthMs } from './app/render/reel.js';
 import { EventLog, issueUrl, reportText } from './app/report/report.js';
 
-const VERSION = '1.1.87';
+const VERSION = '1.1.88';
 
 const el = (id) => document.getElementById(id);
 
@@ -1160,8 +1160,13 @@ function showPreview(url) {
     clip.load();
   }
   let pictured = false;
+  /** Refused to start on its own: waiting for a tap on Play, not for a picture. */
+  let waitingForTap = false;
+  const play = el('saving-play');
+  play.hidden = true;
   const takeAway = (why) => {
     if (!current() || pictured) return;
+    play.hidden = true;
     trace('preview: no picture', why);
     preview.pause();
     preview.hidden = true;
@@ -1182,11 +1187,30 @@ function showPreview(url) {
   };
   if (preview.requestVideoFrameCallback) preview.requestVideoFrameCallback(pictureCame);
   else preview.addEventListener('timeupdate', pictureCame, { once: true });
-  setTimeout(() => takeAway(`after ${PREVIEW_PICTURE_MS} ms, ${preview.paused ? 'paused' : 'playing'}, ready ${preview.readyState}`), PREVIEW_PICTURE_MS);
+  setTimeout(() => {
+    if (!waitingForTap) takeAway(`after ${PREVIEW_PICTURE_MS} ms, ${preview.paused ? 'paused' : 'playing'}, ready ${preview.readyState}`);
+  }, PREVIEW_PICTURE_MS);
 
   preview.hidden = false;
   preview.src = url;
-  preview.play().catch((error) => trace('preview: would not play', error?.message ?? error));
+  preview.play().then(
+    () => current() && trace('preview: playing', 'on its own'),
+    (error) => {
+      if (!current()) return;
+      if (error?.name !== 'NotAllowedError') return trace('preview: would not play', error?.message ?? error);
+      // Started too long after the last touch, for an iPhone: a tap is one.
+      trace('preview: needs a tap', error.message);
+      waitingForTap = true;
+      play.hidden = false;
+      play.onclick = () => {
+        play.hidden = true;
+        preview.play().then(
+          () => current() && trace('preview: playing', 'after a tap'),
+          (again) => takeAway(`would not play after a tap: ${again?.message ?? again}`)
+        );
+      };
+    }
+  );
 }
 
 function closeSaving() {
@@ -1203,6 +1227,7 @@ function closeSaving() {
   const preview = el('saving-preview');
   previewShowing += 1;
   el('saving-beer').hidden = true;
+  el('saving-play').hidden = true;
   preview.pause();
   preview.hidden = true;
   preview.removeAttribute('src');

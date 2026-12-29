@@ -999,6 +999,57 @@ describe('the saving panel, in three stages', () => {
   });
 
   /**
+   * An iPhone starts a video on its own only straight after a touch, and the
+   * cut is ready seconds after Save cut was tapped: it said no, and the
+   * preview went. Refused like that, it waits with a Play button — a tap on
+   * which is a touch — rather than being taken away.
+   */
+  test('offers Play when the phone will not start the preview on its own', async ({ onTestFinished }) => {
+    const app = await saving(onTestFinished);
+    await app.page.evaluate(() => {
+      const preview = document.getElementById('saving-preview');
+      const play = HTMLMediaElement.prototype.play;
+      let asked = 0;
+      preview.play = function () {
+        asked += 1;
+        if (asked === 1) {
+          return Promise.reject(new DOMException('The request is not allowed by the user agent', 'NotAllowedError'));
+        }
+        return play.call(this);
+      };
+    });
+    await readyFor(app);
+
+    await app.page.locator('#saving-play').waitFor({ state: 'visible' });
+    // Not taken away for want of a picture: it is waiting for the tap.
+    await app.page.waitForTimeout(3500);
+    expect(await app.page.locator('#saving-preview').isVisible()).toBe(true);
+
+    await app.page.locator('#saving-play').click();
+    await app.page.waitForFunction(() => document.getElementById('saving-preview').currentTime > 0);
+    expect(await app.page.locator('#saving-play').isVisible()).toBe(false);
+
+    await app.page.locator('#saving-stop').click();
+    await app.holdOn('export-heading');
+    const report = await app.reportText();
+    expect(report).toMatch(/preview: needs a tap/);
+    expect(report).toMatch(/preview: playing {2}after a tap/);
+  });
+
+  /** And where it does start on its own, the report says so. */
+  test('says in the report when the preview started on its own', async ({ onTestFinished }) => {
+    const app = await saving(onTestFinished);
+    await readyFor(app);
+    await app.page.waitForFunction(() => document.getElementById('saving-preview').currentTime > 0);
+    expect(await app.page.locator('#saving-play').isVisible()).toBe(false);
+    await app.page.locator('#saving-stop').click();
+
+    await app.holdOn('export-heading');
+
+    expect(await app.reportText()).toMatch(/preview: playing {2}on its own/);
+  });
+
+  /**
    * Once a cut is saved, and only then — not while it is made, not before it
    * is handed over, never in the video — a small card: the beer, tappable.
    */

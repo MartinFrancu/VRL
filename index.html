@@ -568,6 +568,13 @@
         background: #000; object-fit: contain;
       }
       #saving-preview[hidden] { display: none; }
+      #saving-watch { position: relative; }
+      #saving-watch:not(:has(#saving-preview:not([hidden]))) { display: none; }
+      #saving-play {
+        position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+        width: auto; padding: 14px 26px; font-size: 17px; white-space: nowrap;
+      }
+      #saving-play[hidden] { display: none; }
       /* Sideways there is no height for it above the buttons: the cut on the
          left, the words and the buttons beside it. */
       @media (orientation: landscape) and (max-height: 600px) {
@@ -575,10 +582,9 @@
           width: min(680px, calc(100vw - 48px));
           display: grid; grid-template-columns: 1fr 1fr; column-gap: 18px; align-content: start;
         }
-        #saving .box:has(#saving-preview:not([hidden])) #saving-preview {
-          grid-column: 1; grid-row: 1 / span 4; max-height: calc(100vh - 96px); margin: 0;
-        }
-        #saving .box:has(#saving-preview:not([hidden])) > :not(#saving-preview) { grid-column: 2; }
+        #saving .box:has(#saving-preview:not([hidden])) #saving-watch { grid-column: 1; grid-row: 1 / span 5; }
+        #saving .box:has(#saving-preview:not([hidden])) #saving-preview { max-height: calc(100vh - 96px); margin: 0; }
+        #saving .box:has(#saving-preview:not([hidden])) > :not(#saving-watch) { grid-column: 2; }
       }
       /* The bar while creating only; Stop and Discard red, as discarding is. */
       #saving:not([data-stage="creating"]) #saving-bar { display: none; }
@@ -932,7 +938,12 @@
         </a>
         <!-- The cut itself, once it is made: played over and over, so it is
              seen before it is handed over. Not for the raw zip. -->
-        <video id="saving-preview" playsinline muted loop hidden></video>
+        <div id="saving-watch">
+          <video id="saving-preview" playsinline muted loop hidden></video>
+          <!-- An iPhone starts a video on its own only straight after a touch;
+               refused, the preview waits for this tap instead. -->
+          <button id="saving-play" hidden>▶ Play</button>
+        </div>
         <div class="row">
           <!-- Offered once the video exists, and only then: a phone opens its
                share sheet only straight after a tap, so this has to be a tap
