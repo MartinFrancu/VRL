@@ -8,6 +8,31 @@ One entry per chunk, newest first, marked with the chunk's own letter:
 
 See `.claude/skills/chunks/SKILL.md` for the agreement these letters come from.
 
+## 2.0.0
+
+The first release since 1.1.1: everything from 1.1.2 to 1.1.88, together.
+Marked **R** — this entry changes nothing but the number; what it gathers is
+below, entry by entry. In short, since 1.1.1:
+
+- A bout is filmed in **exchanges**; **Review** after each, **End** for the
+  whole bout.
+- **Review** moves by dragging or frame by frame (**Step**), and **Mark**
+  marks where the hits landed, red or blue, drawn as rings on the picture.
+- **Cut & save**: tick the moments that matter and save one short video —
+  fades between them, the SBA logo in the corner, a title or the hit count
+  at the end — which plays in the panel before it is handed over. **Save
+  raw** keeps the whole bout, untouched, with its marks written down, and
+  **Open saved** brings it back.
+- **Report a problem** sends what the app did in the last two minutes, with
+  the phone and the bout's marks, never the footage.
+- **Settings & help** in folded parts — and, last, *Like the app? Buy me a 🍺*.
+- Works offline once opened; on iPhone and Android, upright or sideways.
+
+The sliders (how much either side of a mark, how long a hit shows) may go back
+to their defaults once, on the first opening after 1.1.1.
+
+- **R** — The version is 2.0.0, for the release. Nothing in the app changes.
+
 ## 1.1.88
 
 - **D** — On an iPhone the cut's preview stayed black, then went: an iPhone
