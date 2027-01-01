@@ -67,6 +67,15 @@ Meta files — the backlog, notes, READMEs, comments — are held more loosely.
 They are easy to read, easy to check, and hard to break. Production code is not:
 it does not move between branches without being asked for.
 
+## Where bugs come from
+
+Problems are reported as GitHub issues labelled `bug` — from the app's own
+**Report a problem** form (which files them with the app's version, the phone,
+the last two minutes of what it did, and the bout's marks), or filed by hand
+from what Martin says. Read the open ones at the start of a session when bugs
+are on the table. A **B** chunk for one says `Fixes #n` in its commit, which
+closes the issue when it reaches `main`, and its CHANGELOG line names it.
+
 ## What the tests do in each
 
 - **R** — tests do not change. They are the evidence the behaviour did not.
@@ -81,11 +90,25 @@ it does not move between branches without being asked for.
 ## Every chunk carries its own paperwork
 
 1. **One commit**, subject starting `R: `, `B: ` or `D: `.
-2. **Bump the patch version** — the third number, `0.0.1` → `0.0.2` — in
-   `package.json`, `package-lock.json`, `web/operator/package.json` and
-   `web/operator/package-lock.json`.
+2. **Bump the patch version** — the third number, `1.1.1` → `1.1.2` — in
+   **both** manifests this repo has:
+   - `package.json`
+   - `package-lock.json`, where it appears **twice**: the top-level `"version"`
+     and the one inside `packages.""`. Nothing else. Several dependencies carry
+     a version that happens to read `1.1.1` too, so change the two by hand and
+     never by search-and-replace.
+   - `solo.js`, the `VERSION` constant — this is the one shown on the idle
+     screen and in the diagnostics panel, so a referee reporting a problem is
+     reading *this* number. A browser test asserts it matches `package.json`,
+     which is what stops the three drifting apart.
 3. **One entry in `CHANGELOG.md`**, under the new version, marked with the same
    letter.
+
+Putting a chunk on a phone to try is a push of the branch — see the `deploy`
+skill. Nothing about a test build is ever committed to `main`.
+
+There is no `web/operator/` here. That is the multi-camera version's Angular
+app, in the other repository.
 
 ## Edge cases, held lightly
 

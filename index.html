@@ -26,6 +26,9 @@
         --accent: #37c8d8;
         --mark: #e05252;
         --warm: #e0a020;
+        /* The two fighters. Red is the same red as a mark's flash. */
+        --red: #e05252;
+        --blue: #3b82f6;
       }
 
       * { box-sizing: border-box; }
@@ -49,12 +52,83 @@
           env(safe-area-inset-bottom) env(safe-area-inset-left);
       }
 
-      /* Three modes. Idle and recording share the camera, so they share a
-         section and differ only in what is offered underneath it. */
+      /* Four screens. Idle and recording share the camera, so they share a
+         section and differ only in what is offered underneath it. Save is
+         reached from review today, and from wherever else a bout can be
+         chosen later. */
       section { display: none; flex: 1; min-height: 0; flex-direction: column; }
       body[data-screen="idle"] #live,
       body[data-screen="recording"] #live,
-      body[data-screen="review"] #review { display: flex; }
+      body[data-screen="review"] #review,
+      body[data-screen="export"] #export { display: flex; }
+      /* While a cut is saved, the player it is recorded from stays on screen —
+         behind the saving panel, its controls hidden. Hidden altogether, an
+         iPhone neither prepares its picture nor reliably plays it, and the
+         saved video started on black (#1). */
+      body.saving-cut #review { display: flex; position: fixed; inset: 0; z-index: 25; pointer-events: none; }
+      body.saving-cut #review #topbar,
+      body.saving-cut #review .stage > :not(#clip) { visibility: hidden; }
+
+
+      /* ---- the Save screen ----
+         Nothing plays behind the list: Review, beside a mark, is where a
+         moment is looked at. */
+      #export { position: relative; overflow: hidden; }
+      #export .sheet {
+        position: relative; z-index: 1; flex: 1; min-height: 0;
+        display: flex; flex-direction: column; gap: 12px; padding: 12px;
+        background: var(--ground);
+      }
+      #export nav { display: flex; align-items: center; gap: 10px; }
+      #export h2 { margin: 0; font-size: 18px; flex: 1; }
+      #export-back, #export-settings { font-size: 15px; padding: 12px 14px; }
+      #picks { list-style: none; margin: 0; padding: 0; flex: 1; min-height: 0; overflow-y: auto;
+               display: flex; flex-direction: column; gap: 10px; }
+      #picks ul { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+      #picks ul li { display: flex; gap: 8px; align-items: stretch; }
+      /* Half a row each: the tick and the number, and Review — the mark on the review screen. */
+      #picks ul li label, #picks .edit { box-sizing: border-box; }
+      #picks ul li label { flex: 1 1 0; min-width: 0; }
+      #picks .edit { flex: 1 1 0; font-size: 17px; padding: 0 14px; }
+      /* One folding section per exchange. */
+      #picks summary {
+        display: flex; align-items: center; gap: 10px; padding: 6px 4px; font-size: 15px;
+        font-weight: 600; color: var(--ink); cursor: pointer; list-style-position: inside;
+      }
+      #picks summary .at { margin-left: auto; font-weight: 400; }
+      #picks label {
+        display: flex; align-items: center; gap: 14px; padding: 12px 14px;
+        border: 1px solid var(--rule); border-radius: 12px; background: rgba(21, 27, 32, 0.8);
+        font-size: 18px;
+      }
+      /* The whole half is the tick, so the whole of it shows it: teal when
+         chosen. The box is drawn here, not the phone's own, so it reads on
+         teal as well as on dark — dark with a teal tick, or an empty outline. */
+      #picks label { transition: background 0.15s, border-color 0.15s, color 0.15s; }
+      #picks label:has(input:checked) { background: var(--accent); border-color: var(--accent); color: #06232a; }
+      #picks label:has(input:checked) span { color: #06232a; font-weight: 700; }
+      #picks input {
+        appearance: none; -webkit-appearance: none; flex: none; width: 26px; height: 26px; margin: 0;
+        border: 2px solid var(--faded); border-radius: 7px; background: transparent;
+      }
+      #picks input:checked {
+        border-color: #06232a;
+        background: #06232a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%2337c8d8' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 20px no-repeat;
+      }
+      #picks input:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+      #picks .at { color: var(--faded); font-size: 14px; margin-left: auto; }
+      #picks .hits { margin-left: auto; }
+      #export-length { margin: 0; color: var(--faded); text-align: center; }
+      /* Save cut first, on a row of its own; Discard and Save raw under it. */
+      #export .actions-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      /* 16px, because iOS zooms the page into any field smaller than that. */
+      #export-title {
+        font: inherit; font-size: 16px; padding: 12px 14px; border-radius: 10px;
+        border: 1px solid var(--faded); background: rgba(11, 15, 18, 0.7); color: #fff;
+      }
+      #export-save { grid-column: 1 / -1; order: -1; font-size: 18px; padding: 18px; }
+      #export-discard, #export-raw { font-size: 16px; padding: 14px; }
+      #export-save[disabled], #export-raw[disabled] { opacity: 0.35; }
 
       video {
         display: block;
@@ -71,12 +145,16 @@
         pointer-events: none;
       }
 
+      /* One kind of button, everywhere: cyan, bold, a word with its first letter
+         a capital. Only a choice not chosen (dark), Discard (red) and what
+         cannot be pressed yet (faded) look otherwise. */
       button {
         font: inherit;
-        color: var(--ink);
-        background: var(--panel);
-        border: 1px solid var(--rule);
-        border-radius: 10px;
+        font-weight: 700;
+        color: #06232a;
+        background: var(--accent);
+        border: 1px solid var(--accent);
+        border-radius: 12px;
         padding: 12px 16px;
         cursor: pointer;
         /* A tap on a phone must not also be a double-tap zoom or a text select. */
@@ -86,6 +164,8 @@
         -webkit-tap-highlight-color: transparent;
       }
       button:disabled { opacity: 0.35; }
+      #tabs button:not(.on), .side-pick:not(.on) { background: var(--panel); border-color: var(--rule); color: var(--ink); }
+      button.danger, #export-discard { background: var(--mark); border-color: var(--mark); color: #fff; }
       button:active:not(:disabled) { filter: brightness(1.25); }
 
       .stage { position: relative; flex: 1; min-height: 0; }
@@ -107,7 +187,28 @@
         text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
       }
       .hud .grow { flex: 1; }
-      #elapsed { font-variant-numeric: tabular-nums; font-family: ui-monospace, Menlo, monospace; }
+      /* The clock on a pill with a red dot: filming, at a glance. */
+      #elapsed {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        background: rgba(0, 0, 0, 0.6);
+        font-size: 18px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        font-family: ui-monospace, Menlo, monospace;
+        text-shadow: none;
+      }
+      #elapsed::before {
+        content: '';
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: #e5484d;
+        box-shadow: 0 0 0 3px rgba(229, 72, 77, 0.35);
+      }
       /* Both belong to a bout in progress. In idle there is no elapsed time
          and no marks, so neither has anything to say. */
       body[data-screen="idle"] #elapsed,
@@ -115,15 +216,20 @@
 
       /* One per mark, however many that turns out to be. It wraps rather than
          running off the edge, which only happens at counts no bout reaches. */
-      #dots { display: flex; gap: 6px; flex-wrap: wrap; max-width: 60%; row-gap: 4px; }
-      #dots i {
-        width: 11px;
-        height: 11px;
-        border-radius: 50%;
-        border: 1px solid var(--faded);
-        display: block;
+      /* The marks, on a pill beside the clock: white dots (red is the clock's),
+         or the number in words from five. Nothing until the first. */
+      #dots {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        background: rgba(0, 0, 0, 0.6);
+        text-shadow: none;
       }
-      #dots i.on { background: var(--mark); border-color: var(--mark); }
+      #dots:empty { display: none; }
+      #dots i { width: 14px; height: 14px; border-radius: 50%; display: block; background: #fff; }
+      #dots b { font-size: 18px; font-weight: 700; color: #fff; }
 
       .icon {
         padding: 4px 9px;
@@ -131,11 +237,47 @@
         border-radius: 8px;
         background: rgba(0, 0, 0, 0.4);
       }
-      /* So "am I running the one you just fixed?" is answerable without asking. */
-      .ver { font-size: 11px; color: var(--faded); font-family: ui-monospace, Menlo, monospace; }
+      /* The start screen's two: side by side across the top, the whole width
+         between them, big enough for a thumb — and dressed as START is, so the
+         screen has one kind of button. While filming they are gone. */
+      body[data-screen="idle"] .hud .grow { display: none; }
+      body[data-screen="idle"] .hud .icon {
+        flex: 1;
+        min-height: 52px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        font-size: 17px;
+        font-weight: 700;
+        border-radius: 12px;
+        background: var(--accent);
+        color: #06232a;
+        border: 1px solid var(--accent);
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+        text-shadow: none;
+      }
+      /* A signature along the bottom: the SBA's mark and the app's name on the
+         left, the version on the right — so "am I running the one you just
+         fixed?" is answerable without asking, out of the way of everything
+         there is to press. */
+      #sig {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0;
+        padding: 0 14px 12px;
+        font-size: 12px;
+        color: var(--faded);
+        font-family: ui-monospace, Menlo, monospace;
+      }
+      #sig .grow { flex: 1; }
+      #sig-logo { width: 26px; height: 26px; }
+      body[data-screen="recording"] #sig { display: none; }
       /* Only in idle. While filming the whole picture is the mark button, and
          anything sitting on top of it is somewhere a mark can be lost. */
       body[data-screen="recording"] #help-open,
+      body[data-screen="recording"] #open-saved,
       body[data-screen="recording"] .ver { display: none; }
 
       /*
@@ -151,6 +293,28 @@
         pointer-events: none;
       }
       #flash.on { animation: flash 200ms ease-out; }
+
+      /* The phone turned while filming. Huge, because a referee glancing at it
+         mid-exchange has a fraction of a second; see-through to taps, because
+         marking has to carry on regardless. */
+      #turned {
+        position: absolute;
+        inset: 0;
+        z-index: 3;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 16px;
+        background: rgba(224, 82, 82, 0.18);
+        color: var(--red);
+        text-align: center;
+        pointer-events: none;
+      }
+      #turned[hidden] { display: none; }
+      #turned b { font-size: min(42vw, 42vh); line-height: 0.9; font-weight: 900; text-shadow: 0 0 24px #000; }
+      #turned svg { width: min(30vw, 30vh); height: min(30vw, 30vh); filter: drop-shadow(0 0 10px #000); }
       @keyframes flash { 0% { opacity: 0.5; } 100% { opacity: 0; } }
 
       .tapHint {
@@ -160,17 +324,29 @@
         bottom: 10px;
         margin: 0;
         text-align: center;
-        font-size: 13px;
-        color: rgba(255, 255, 255, 0.75);
+        font-size: 17px;
+        color: #fff;
         text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
         pointer-events: none;
+        transition: opacity 300ms;
       }
+      .tapHint.gone { opacity: 0; }
       body[data-screen="idle"] .tapHint { display: none; }
 
       .actions { display: flex; gap: 10px; padding: 12px; flex: none; }
-      #start { flex: 1; font-size: 26px; font-weight: 700; letter-spacing: 0.04em; padding: 26px 16px; background: var(--accent); color: #06232a; border-color: var(--accent); }
-      #toReview, #end { flex: 1; font-size: 17px; padding: 16px 0; }
-      #toReview { border-color: var(--accent); color: var(--accent); }
+      /* Round, in the middle of the picture, over the camera's own view. */
+      #start {
+        position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 2;
+        width: 150px; height: 150px; padding: 0; border-radius: 50%;
+        font-size: 26px; font-weight: 700;
+        background: var(--accent); color: #06232a; border-color: var(--accent);
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
+      }
+      /* With START on the picture, idle has nothing for the row below. */
+      body[data-screen="idle"] .actions { display: none; }
+      /* In the start screen's lettering. REVIEW is the one to press once there
+         is a mark, so it takes START's cyan then; END stays plain. */
+      #toReview, #end { flex: 1; font-size: 17px; padding: 16px 0; font-weight: 700; }
       body[data-screen="idle"] #toReview,
       body[data-screen="idle"] #end,
       body[data-screen="recording"] #start { display: none; }
@@ -199,22 +375,50 @@
         padding: 12px 0;
         scroll-snap-align: start;
       }
-      #tabs button.on { border-color: var(--accent); color: var(--accent); }
-      #toRecord { font-size: 13px; padding: 12px 10px; flex: none; border-color: var(--mark); color: var(--mark); }
+      #tabs button.on { background: var(--accent); border-color: var(--accent); color: #06232a; }
+      /* A mark with hits: a dot in the corner of its tab. */
+      #tabs button { position: relative; }
+      #tabs button.annotated::after {
+        content: ''; position: absolute; top: 6px; right: 6px; width: 7px; height: 7px;
+        border-radius: 50%; background: var(--warm);
+      }
+      /* Under the picture: annotating the mark on screen, and the gear. In the
+         lettering every button has; the pencil lit while annotating. */
+      #review-bar { display: flex; gap: 10px; padding: 10px 12px 12px; flex: none; }
+      #review-bar button { font-size: 17px; font-weight: 700; padding: 14px 0; }
+      #review-bar button { flex: 1; }
+
+      /* A mark's hits on the summary: one dot each, in the fighter's colour. */
+      #picks .hits { display: inline-flex; gap: 4px; }
+      #picks .hits i { width: 10px; height: 10px; border-radius: 50%; }
+      #picks .hits i.red { background: var(--red); }
+      #picks .hits i.blue { background: var(--blue); }
+      /* Not a warning — BACK keeps the exchange — so dressed as the rest. */
+      #toRecord { font-size: 15px; font-weight: 700; padding: 12px 14px; flex: none; }
+
+      /* The saving overlay: the same box as the discard question. */
+      #saving { position: fixed; inset: 0; z-index: 30; display: grid; place-content: center;
+                background: rgba(0, 0, 0, 0.72); padding: 24px; }
+      #saving[hidden] { display: none; }
+      #saving-bar { height: 6px; border-radius: 3px; background: #ffffff22; overflow: hidden; margin: 14px 0 4px; }
+      #saving-bar i { display: block; height: 100%; width: 0%; background: var(--accent); transition: width 0.2s linear; }
 
       /* Over the footage rather than beside it: it costs no room there. */
       #readout {
         position: absolute;
-        top: 8px;
-        right: 10px;
+        top: 12px;
+        right: 12px;
         font-family: ui-monospace, Menlo, monospace;
         font-variant-numeric: tabular-nums;
-        font-size: 13px;
-        padding: 3px 7px;
-        border-radius: 6px;
-        background: rgba(0, 0, 0, 0.55);
+        font-size: 18px;
+        font-weight: 700;
+        padding: 6px 12px;
+        border-radius: 999px;
+        background: rgba(0, 0, 0, 0.6);
         color: var(--ink);
       }
+
+      /* Drag or Step, in the corner the readout does not use. */
 
       /* Where in the window the footage is, without spending a row on saying so. */
       #progress { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(255, 255, 255, 0.14); }
@@ -243,15 +447,81 @@
         -webkit-user-select: none;
         user-select: none;
       }
+      #hit-layer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+      /* Placing hits: a bar along the bottom of the picture, over the hint. */
+      #placing {
+        position: absolute; left: 8px; right: 8px; bottom: 10px; z-index: 3;
+        background: rgba(11, 15, 18, 0.88); border: 1px solid var(--rule); border-radius: 12px; padding: 10px;
+      }
+      #placing[hidden] { display: none; }
+      #placing p { margin: 0 0 8px; text-align: center; font-size: 14px; }
+      #placing .row { display: flex; gap: 8px; }
+      #placing .row button { flex: 1; padding: 10px 0; font-size: 14px; }
+      #hit-red.on { background: var(--red); border-color: var(--red); color: #fff; }
+      #hit-blue.on { background: var(--blue); border-color: var(--blue); color: #fff; }
+      body.placing .dragHint { display: none; }
+
+      /* What the new mode does, shown on the picture for a moment. */
+      #scrub-show {
+        position: absolute;
+        inset: 0;
+        z-index: 3;
+        pointer-events: none;
+        animation: scrub-show 1.4s ease forwards;
+      }
+      #scrub-show[hidden] { display: none; }
+      #scrub-show[data-mode="step"] .show-drag,
+      #scrub-show[data-mode="drag"] .show-step { display: none; }
+      @keyframes scrub-show { 0% { opacity: 0; } 12% { opacity: 1; } 78% { opacity: 1; } 100% { opacity: 0; } }
+      .show-step { position: absolute; inset: 0; display: flex; }
+      .show-step span {
+        flex: 1;
+        display: grid;
+        place-content: center;
+        text-align: center;
+        font-size: 34px;
+        font-weight: 700;
+        color: #fff;
+        text-shadow: 0 1px 6px #000;
+        background: rgba(0, 0, 0, 0.35);
+      }
+      .show-step span small { font-size: 16px; font-weight: 600; margin-top: 4px; }
+      .show-step span + span { border-left: 2px dashed rgba(255, 255, 255, 0.75); }
+      /* A tap on each half in turn: left, then right. */
+      .show-step span:first-child { animation: half-tap 1.4s ease; }
+      .show-step span:last-child { animation: half-tap 1.4s ease 0.45s; }
+      @keyframes half-tap { 0%, 100% { background: rgba(0, 0, 0, 0.35); } 25% { background: rgba(55, 200, 216, 0.45); } }
+      .show-drag { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.35); }
+      .show-drag .track {
+        position: absolute; left: 15%; right: 15%; top: 50%; height: 4px; margin-top: -2px;
+        background: var(--accent); border-radius: 2px;
+      }
+      .show-drag .track::before, .show-drag .track::after {
+        content: ''; position: absolute; top: -8px; border: 10px solid transparent;
+      }
+      .show-drag .track::before { left: -14px; border-right: 14px solid var(--accent); border-left: 0; }
+      .show-drag .track::after { right: -14px; border-left: 14px solid var(--accent); border-right: 0; }
+      /* A thumb, sliding back and on. */
+      .show-drag .finger {
+        position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px;
+        border-radius: 50%; background: #fff; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+        animation: thumb-slide 1.4s ease-in-out;
+      }
+      @keyframes thumb-slide { 0%, 100% { transform: translateX(0); } 30% { transform: translateX(-80px); } 70% { transform: translateX(80px); } }
+      .show-drag small {
+        position: absolute; left: 0; right: 0; top: calc(50% + 28px); text-align: center;
+        font-size: 16px; font-weight: 600; color: #fff; text-shadow: 0 1px 6px #000;
+      }
       .dragHint {
         position: absolute;
         left: 0;
         right: 0;
-        bottom: 12px;
+        bottom: 18px;
         margin: 0;
         text-align: center;
-        font-size: 13px;
-        color: rgba(255, 255, 255, 0.7);
+        font-size: 17px;
+        color: #fff;
         text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
         pointer-events: none;
       }
@@ -270,37 +540,103 @@
         z-index: 20;
       }
       #confirm[hidden] { display: none; }
-      #confirm .box {
+      #confirm .box,
+      #saving .box {
         background: var(--panel);
         border: 1px solid var(--rule);
         border-radius: 14px;
         padding: 22px;
         max-width: 360px;
       }
-      #confirm h3 { margin: 0 0 10px; font-size: 18px; }
-      #confirm p { margin: 0 0 18px; font-size: 14.5px; color: var(--faded); }
-      #confirm .row { display: flex; gap: 10px; }
-      #confirm .row button { flex: 1; }
-      #confirm .danger { background: var(--mark); border-color: var(--mark); color: #fff; }
-
-      /* ---------- the panel behind the ⓘ ---------- */
-
-      #diag {
-        position: fixed;
-        inset: 0;
-        overflow: auto;
-        padding: calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
-        background: #06090b;
-        font-family: ui-monospace, Menlo, Consolas, monospace;
-        font-size: 12.5px;
-        line-height: 1.6;
-        z-index: 30;
+      /* One width for every stage, buttons stacked full width under the words. */
+      #saving .box { width: min(340px, calc(100vw - 48px)); box-sizing: border-box; }
+      #saving .row { flex-direction: column; }
+      #saving .row > * { box-sizing: border-box; width: 100%; }
+      #saving-share, #saving-download, #saving-new { padding: 16px; font-size: 17px; }
+      #saving .file { display: block; margin-top: 6px; font-size: 13px; }
+      /* After a cut is saved: the beer, small, and the whole card a link. */
+      #saving-beer {
+        display: flex; align-items: center; gap: 12px; margin: 4px 0 14px; padding: 10px;
+        border: 1px solid var(--rule); border-radius: 12px; color: var(--ink);
       }
-      #diag[hidden] { display: none; }
-      #diag-body { white-space: pre-wrap; word-break: break-word; }
-      #diag h2 { font-size: 13px; margin: 18px 0 4px; color: var(--accent); }
-      #diag .close { position: sticky; top: 0; float: right; }
-      #diag .headline { color: var(--warm); }
+      #saving-beer[hidden] { display: none; }
+      #saving-beer img { width: 64px; height: 64px; flex: none; padding: 4px; background: #fff; border-radius: 6px; }
+      #saving-beer span { font-size: 15px; line-height: 1.3; }
+      #saving-beer small { display: block; color: var(--faded); font-size: 13px; }
+      #saving-preview {
+        width: 100%; height: auto; max-height: 48vh; margin: 0 0 14px; border-radius: 10px;
+        background: #000; object-fit: contain;
+      }
+      #saving-preview[hidden] { display: none; }
+      #saving-watch { position: relative; }
+      #saving-watch:not(:has(#saving-preview:not([hidden]))) { display: none; }
+      #saving-play {
+        position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+        width: auto; padding: 14px 26px; font-size: 17px; white-space: nowrap;
+      }
+      #saving-play[hidden] { display: none; }
+      /* Sideways there is no height for it above the buttons: the cut on the
+         left, the words and the buttons beside it. */
+      @media (orientation: landscape) and (max-height: 600px) {
+        #saving .box:has(#saving-preview:not([hidden])) {
+          width: min(680px, calc(100vw - 48px));
+          display: grid; grid-template-columns: 1fr 1fr; column-gap: 18px; align-content: start;
+        }
+        #saving .box:has(#saving-preview:not([hidden])) #saving-watch { grid-column: 1; grid-row: 1 / span 5; }
+        #saving .box:has(#saving-preview:not([hidden])) #saving-preview { max-height: calc(100vh - 96px); margin: 0; }
+        #saving .box:has(#saving-preview:not([hidden])) > :not(#saving-watch) { grid-column: 2; }
+      }
+      /* The bar while creating only; Stop and Discard red, as discarding is. */
+      #saving:not([data-stage="creating"]) #saving-bar { display: none; }
+      #saving[data-stage="creating"] #saving-stop,
+      #saving[data-stage="ready"] #saving-stop { background: var(--mark); border-color: var(--mark); color: #fff; }
+      /* Nothing of the review screen behind it that looks like it can be pressed. */
+      body:has(#saving:not([hidden])) #review-bar { visibility: hidden; }
+      #confirm h3,
+      #saving h3 { margin: 0 0 10px; font-size: 18px; }
+      #confirm p,
+      #saving p { margin: 0 0 18px; font-size: 14.5px; color: var(--faded); overflow-wrap: anywhere; }
+      #confirm .row,
+      #saving .row { display: flex; gap: 10px; }
+      #confirm .row button,
+      #saving .row > * { flex: 1; }
+      #saving-download { background: var(--accent); border-color: var(--accent); color: #06232a; font-weight: 700; }
+      #saving-download { display: block; text-align: center; text-decoration: none; padding: 16px; font-size: 17px; border: 1px solid; border-radius: 12px; }
+      #saving-download[hidden], #saving-share[hidden], #saving-new[hidden] { display: none; }
+      /* Saved: the title in green, so it reads as done at a glance. */
+      #saving.saved h3 { color: #5ad18a; }
+
+      /* Report a problem: over everything, the help and settings included. */
+      #report {
+        position: fixed; inset: 0; z-index: 40; display: grid; place-content: center; padding: 16px;
+        background: rgba(0, 0, 0, 0.72);
+      }
+      #report[hidden] { display: none; }
+      #report .box {
+        background: var(--panel); border: 1px solid var(--rule); border-radius: 14px; padding: 18px;
+        width: min(420px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow: auto;
+      }
+      #report h3 { margin: 0 0 10px; font-size: 18px; }
+      #report p { margin: 10px 0; font-size: 13.5px; color: var(--faded); }
+      #report textarea {
+        width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; padding: 10px;
+        border-radius: 10px; border: 1px solid var(--faded); background: rgba(11, 15, 18, 0.7); color: #fff;
+      }
+      /* Share first, on a row of its own; Copy and GitHub under it, as every button is. */
+      #report .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      #report-share { grid-column: 1 / -1; padding: 16px; font-size: 17px; }
+      #report-issue {
+        display: flex; align-items: center; justify-content: center; text-decoration: none; padding: 12px 8px;
+        background: var(--accent); border: 1px solid var(--accent); border-radius: 12px; color: #06232a; font-weight: 700;
+      }
+      #report .status:empty { display: none; }
+      #report details { font-size: 15px; color: var(--ink); margin-top: 6px; }
+      #report details summary { padding: 11px 0; min-height: 40px; box-sizing: border-box; cursor: pointer; }
+      #report pre {
+        white-space: pre-wrap; word-break: break-word; max-height: 40vh; overflow: auto;
+        font-size: 11.5px; background: #06090b; padding: 8px; border-radius: 8px;
+      }
+      #report .close { width: 100%; margin-top: 10px; }
 
       /* Set once, not while looking — so they live here rather than on the screen. */
       .tune { display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: var(--faded); }
@@ -328,6 +664,7 @@
       #help .sheet { max-width: 34em; margin: 0 auto; }
       #help h2 { font-size: 15px; color: var(--accent); margin: 26px 0 8px; letter-spacing: 0.02em; }
       #help h2:first-of-type { margin-top: 8px; }
+      #help a { color: var(--accent); }
       #help p { font-size: 15px; line-height: 1.5; margin: 0 0 10px; color: var(--ink); }
       #help ol { margin: 0; padding: 0; list-style: none; counter-reset: step; }
       /* The number hangs in the margin. Not a grid or a flex row: those make a
@@ -367,18 +704,81 @@
         color: var(--faded);
         word-break: break-all;
       }
-      #help .close { width: 100%; margin-top: 24px; padding: 16px; font-size: 16px; }
-      /* Below the way out, and quieter than it: this is for the afternoon
-         something goes wrong, not for the afternoon it works. */
-      #help .debug {
-        width: 100%;
-        margin-top: 10px;
-        padding: 12px;
-        font-size: 13px;
-        color: var(--faded);
-        background: none;
-        border-color: transparent;
+      /* The way out, at the top where it is looked for, staying there. */
+      #help .help-head {
+        position: sticky;
+        top: calc(-16px - env(safe-area-inset-top));
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: calc(-16px - env(safe-area-inset-top)) -20px 8px;
+        padding: calc(12px + env(safe-area-inset-top)) 20px 12px;
+        background: var(--ground);
+        border-bottom: 1px solid #ffffff14;
       }
+      #help h1 { flex: 1; margin: 0; font-size: 20px; }
+      #help .close { padding: 10px 16px; font-weight: 700; }
+      /* First, and big: the thing to find in a hurry. */
+      #report-open {
+        width: 100%;
+        margin-top: 8px;
+        padding: 16px;
+        font-size: 17px;
+        font-weight: 700;
+        background: var(--accent);
+        color: #06232a;
+        border-color: var(--accent);
+      }
+      /* Two buttons that are one choice: the chosen one lit. */
+      .flip { display: flex; padding: 4px; border-radius: 999px; background: #0a0e12; border: 1px solid #ffffff22; }
+      .flip button {
+        flex: 1;
+        padding: 10px 0;
+        border-radius: 999px;
+        border: none;
+        background: none;
+        font-weight: 700;
+        color: var(--faded);
+      }
+      .flip button.on { background: var(--accent); color: #06232a; }
+      .scrub-drawn { margin: 14px 0 0; }
+      .scrub-drawn svg { display: block; width: 100%; max-width: 340px; height: auto; margin: 0 auto 6px; }
+      .scrub-drawn figcaption { font-size: 14px; line-height: 1.45; color: var(--ink); text-align: center; }
+      .scrub-drawn text { fill: var(--ink); font-size: 15px; font-family: inherit; }
+      .scrub-drawn .frame { fill: #ffffff0d; stroke: #ffffff40; }
+      .scrub-drawn .lit, .scrub-drawn .split { stroke: var(--accent); }
+      .scrub-drawn .lit-fill { fill: var(--accent); }
+      .scrub-drawn .finger { fill: var(--ink); }
+      .scrub-drawn .arrow { fill: var(--accent); font-size: 30px; font-weight: 700; }
+      /* Only the chosen mode's picture. */
+      #help:not([data-scrub="step"]) #scrub-drawn-step,
+      #help[data-scrub="step"] #scrub-drawn-drag { display: none; }
+      #help details { margin-top: 22px; border: 1px solid #ffffff1f; border-radius: 12px; padding: 0 14px; }
+      #help summary { padding: 14px 0; font-weight: 700; color: var(--ink); cursor: pointer; }
+      #help details[open] { padding-bottom: 14px; }
+      /* The four parts, one under another, close together; Report above them. */
+      #help details.panel { margin-top: 12px; }
+      #report-open + details.panel { margin-top: 16px; }
+      #help details.panel > summary { font-size: 17px; }
+      #help details.panel > summary + h2 { margin-top: 2px; }
+      #beer .qr { margin: 4px auto 12px; padding: 8px; box-sizing: content-box; border-radius: 10px; }
+      #beer .pay, #saving-beer { text-decoration: none; }
+      #beer .pay {
+        display: block; text-align: center; padding: 14px; border-radius: 12px;
+        background: var(--accent); color: #06232a; font-weight: 700;
+      }
+      #help h3 { font-size: 13px; font-weight: 600; color: var(--faded); margin: 6px 0 8px; }
+      #help .tune + h3 { margin-top: 16px; }
+      #diag-body {
+        white-space: pre-wrap;
+        word-break: break-word;
+        font-family: ui-monospace, Menlo, Consolas, monospace;
+        font-size: 12.5px;
+        line-height: 1.6;
+        color: var(--faded);
+      }
+      #diag-body h2 { font-size: 13px; margin: 14px 0 2px; color: var(--accent); }
 
       .note { padding: 12px; color: var(--faded); font-size: 13.5px; text-align: center; }
       body[data-screen="recording"] #live-note { display: none; }
@@ -393,9 +793,20 @@
       @media (orientation: landscape) and (max-height: 600px) {
         #live { flex-direction: row; }
         #live-note { display: none; }
+        #live { position: relative; }
+        #sig { position: absolute; left: 0; right: 0; bottom: 0; }
         .actions { flex-direction: column; width: 170px; justify-content: center; }
-        #start { font-size: 21px; padding: 20px 8px; }
         #tabs button { padding: 8px 0; }
+        /* The list keeps the height; the saving goes in a column beside it. */
+        #export .sheet {
+          display: grid; grid-template-columns: 1fr 300px; grid-template-rows: auto 1fr auto auto auto;
+          grid-template-areas: "nav nav" "picks ." "picks length" "picks title" "picks actions";
+        }
+        #export nav { grid-area: nav; }
+        #picks { grid-area: picks; }
+        #export-length { grid-area: length; }
+        #export-title { grid-area: title; }
+        #export .actions-row { grid-area: actions; }
       }
     </style>
   </head>
@@ -405,20 +816,40 @@
       <div class="stage" id="camera">
         <video id="preview" playsinline muted autoplay></video>
         <div id="flash"></div>
+        <!-- No words: a sentence is one more thing to read mid-exchange. -->
+        <div id="turned" role="img" aria-label="Turn the phone back" hidden>
+          <b aria-hidden="true">!</b>
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <defs>
+              <marker id="turned-head" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto-start-reverse">
+                <path d="M0 0 L10 5 L0 10 z" fill="currentColor" />
+              </marker>
+            </defs>
+            <rect x="34" y="20" width="32" height="60" rx="6" fill="none" stroke="currentColor" stroke-width="5" />
+            <line x1="45" y1="71" x2="55" y2="71" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+            <path d="M82 77 A42 42 0 0 0 71 14" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" marker-end="url(#turned-head)" />
+            <path d="M18 23 A42 42 0 0 0 29 86" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" marker-end="url(#turned-head)" />
+          </svg>
+        </div>
         <div class="hud">
           <span id="elapsed">0:00</span>
           <span id="dots"></span>
           <span class="grow"></span>
-          <span class="ver" id="version"></span>
-          <button class="icon" id="help-open" title="How to use it">?</button>
+          <!-- A bout saved with Save raw, opened again to re-cut. -->
+          <button class="icon" id="open-saved" title="Open saved bout" aria-label="Open saved bout">Open saved</button>
+          <button class="icon" id="help-open" title="Settings and how to use it">Settings</button>
         </div>
         <p class="tapHint" id="tapHint">tap anywhere to mark</p>
+        <!-- On the picture: the one thing to press, on what is about to be filmed. -->
+        <button id="start">Start</button>
       </div>
-      <p class="note" id="live-note">Point it at the fight, then press START.</p>
+      <p class="note" id="live-note">Point it at the fight, then press Start.</p>
+      <!-- Who made it, small: the SBA's mark and the app's name, and the version. -->
+      <p id="sig"><img id="sig-logo" src="./logo.png" alt="" /><span>SBA Replay Lite</span><span class="grow"></span><span class="ver" id="version"></span></p>
+      <input id="open-file" type="file" accept=".zip,application/zip" hidden />
       <div class="actions">
-        <button id="start">START</button>
-        <button id="toReview" disabled>REVIEW</button>
-        <button id="end">END</button>
+        <button id="toReview" disabled>Review</button>
+        <button id="end">End</button>
       </div>
     </section>
 
@@ -426,40 +857,209 @@
     <section id="review">
       <nav id="topbar">
         <div id="tabs"></div>
-        <button id="toRecord">BACK</button>
+        <button id="toRecord">Back</button>
       </nav>
 
       <div class="stage" id="stage">
         <video id="clip" playsinline></video>
+        <!-- Hits drawn over the picture, by the same code that draws them into
+             the saved video. Touches pass straight through it to the stage. -->
+        <canvas id="hit-layer"></canvas>
         <span id="readout">+0.00s</span>
+        <!-- Shown for a moment after Drag or Step is chosen: what the picture
+             now does. Over the picture, never in its way. -->
+        <div id="scrub-show" hidden aria-hidden="true">
+          <div class="show-step"><span>◀<small>1 frame back</small></span><span>▶<small>1 frame on</small></span></div>
+          <div class="show-drag"><i class="track"></i><i class="finger"></i><small>drag: back · on</small></div>
+        </div>
         <p class="dragHint">drag anywhere to move through it</p>
         <div id="shortfall"></div>
         <div id="progress"><i></i></div>
+        <!-- Annotating: shown from the pencil until Done. -->
+        <div id="placing" hidden>
+          <p id="placing-text">Tap where each hit landed</p>
+          <div class="row">
+            <button id="hit-red" class="side-pick">Red</button>
+            <button id="hit-blue" class="side-pick">Blue</button>
+            <button id="hit-undo">Undo</button>
+            <button id="hit-done">Done</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- What acts on the mark on screen, apart from the marks themselves:
+           annotating it, and the gear — Settings, where Drag and Step are. -->
+      <div id="review-bar">
+        <button id="annotate" title="Annotate this mark: tap where the hits landed" aria-label="Annotate">Mark</button>
+        <button id="review-settings" title="Settings and how to use it" aria-label="Settings">Settings</button>
+      </div>
+
+      <!-- Where the saved video is drawn while it records. Never shown: it is
+           the recording surface, not a picture for anybody to look at. -->
+      <canvas id="reel" hidden></canvas>
+    </section>
+
+    <!-- ---------------- save: choosing what goes into the video ---------------- -->
+    <section id="export">
+      <div class="sheet">
+        <nav>
+          <button id="export-back">Back</button>
+          <h2 id="export-heading">Cut &amp; save</h2>
+          <!-- The same Settings as on the start screen and under the review
+               picture: Report a problem is the first thing in it. -->
+          <button id="export-settings" title="Settings and how to use it">Settings</button>
+        </nav>
+        <ul id="picks"></ul>
+        <p id="export-length"></p>
+        <!-- Optional. Left empty, the video has no title at all. -->
+        <input id="export-title" type="text" maxlength="40" placeholder="Title on the video (optional)"
+          aria-label="Title on the video" autocomplete="off" enterkeyhint="done" />
+        <div class="actions-row">
+          <button id="export-discard">Discard</button>
+          <!-- The whole recordings, untouched, with the marks and hits written
+               down beside them: to cut by hand, open again, or keep. -->
+          <button id="export-raw" disabled>Save raw</button>
+          <button id="export-save" disabled>Save cut</button>
+        </div>
       </div>
     </section>
 
+    <!-- ---------------- saving the marked moments ---------------- -->
+    <div id="saving" hidden>
+      <div class="box">
+        <h3 id="saving-title">Creating the video</h3>
+        <p id="saving-text">It plays them through to record them, so it takes as long as they last.</p>
+        <div id="saving-bar"><i></i></div>
+        <!-- Once a cut is saved, and only then: never while it is made, never
+             in the video itself. -->
+        <a id="saving-beer" href="https://revolut.me/marting9mh" target="_blank" rel="noopener" hidden>
+          <img src="beer-qr.svg" alt="QR code for Revolut" width="64" height="64" />
+          <span>Like the app? Buy me a 🍺<small>Tap, or scan with another phone</small></span>
+        </a>
+        <!-- The cut itself, once it is made: played over and over, so it is
+             seen before it is handed over. Not for the raw zip. -->
+        <div id="saving-watch">
+          <video id="saving-preview" playsinline muted loop hidden></video>
+          <!-- An iPhone starts a video on its own only straight after a touch;
+               refused, the preview waits for this tap instead. -->
+          <button id="saving-play" hidden>▶ Play</button>
+        </div>
+        <div class="row">
+          <!-- Offered once the video exists, and only then: a phone opens its
+               share sheet only straight after a tap, so this has to be a tap
+               of its own rather than something that happens when recording
+               finishes. -->
+          <button id="saving-share" hidden>Share</button>
+          <a id="saving-download" hidden>Download</a>
+          <!-- Once it has been handed over: start again, or back to this one. -->
+          <button id="saving-new" hidden>New bout</button>
+          <button id="saving-stop">Stop</button>
+        </div>
+      </div>
+    </div>
+
     <!-- ---------------- throwing a bout away ---------------- -->
+    <!-- Report a problem: what happened, with what the app knows and did. -->
+    <div id="report" hidden>
+      <div class="box">
+        <h3>Report a problem</h3>
+        <textarea id="report-note" rows="3" placeholder="What happened? A sentence is enough."></textarea>
+        <p>
+          Sent with it: the app's version, the phone, what it did in the last
+          two minutes, and the bout's marks and hits — never the footage.
+          Nothing leaves the phone until you send it.
+        </p>
+        <div class="row">
+          <button id="report-share">Share</button>
+          <button id="report-copy">Copy</button>
+          <a id="report-issue" target="_blank" rel="noopener" title="Open it as a GitHub issue">GitHub</a>
+        </div>
+        <p id="report-status" class="status"></p>
+        <details>
+          <summary>What will be sent</summary>
+          <pre id="report-text"></pre>
+        </details>
+        <button id="report-close" class="close">Close</button>
+      </div>
+    </div>
+
     <div id="confirm" hidden>
       <div class="box">
         <h3 id="confirm-title">Discard this bout?</h3>
         <p id="confirm-text"></p>
         <div class="row">
-          <button id="confirm-cancel">Keep filming</button>
+          <button id="confirm-cancel">Keep it</button>
           <button class="danger" id="confirm-end">Discard</button>
         </div>
       </div>
     </div>
 
 
-    <!-- Read before a tournament, not during one. Kept short on purpose. -->
+    <!-- Settings and help, one screen, opened by the gear. In the order they
+         are needed: a problem to report, the one choice a referee makes, the
+         sliders folded away, then how to use it — read before a tournament,
+         not during one — and diagnostics last of all. -->
     <div id="help" hidden>
       <div class="sheet">
-        <h2>How to use it</h2>
+        <header class="help-head">
+          <h1>Settings &amp; help</h1>
+          <button class="close" id="help-close">Close</button>
+        </header>
+
+        <button id="report-open">Report a problem</button>
+
+        <!-- Each part folded, so the screen is short until something is asked
+             for — and left as it was, open or folded, until the page reloads. -->
+        <details id="settings-panel" class="panel">
+        <summary>Settings</summary>
+        <h2>Moving through a moment</h2>
+        <div class="flip" id="scrub-flip" role="group" aria-label="Moving through a moment">
+          <button data-mode="drag">Drag</button>
+          <button data-mode="step">Step</button>
+        </div>
+        <figure class="scrub-drawn" id="scrub-drawn-drag">
+          <svg viewBox="0 0 300 150" aria-hidden="true">
+            <rect x="40" y="6" width="220" height="138" rx="10" class="frame" />
+            <line x1="70" y1="70" x2="230" y2="70" class="lit" stroke-width="4" stroke-linecap="round" />
+            <path d="M70 70 l14 -10 v20 z M230 70 l-14 -10 v20 z" class="lit-fill" />
+            <circle cx="150" cy="70" r="13" class="finger" />
+            <text x="80" y="108" text-anchor="middle">back</text>
+            <text x="220" y="108" text-anchor="middle">on</text>
+          </svg>
+          <figcaption>Drag across the picture, as far as you like: left goes back, right goes on.</figcaption>
+        </figure>
+        <figure class="scrub-drawn" id="scrub-drawn-step">
+          <svg viewBox="0 0 300 150" aria-hidden="true">
+            <rect x="40" y="6" width="220" height="138" rx="10" class="frame" />
+            <line x1="150" y1="14" x2="150" y2="136" class="split" stroke-dasharray="6 5" stroke-width="2" />
+            <text x="95" y="72" text-anchor="middle" class="arrow">◀</text>
+            <text x="95" y="104" text-anchor="middle">1 frame back</text>
+            <text x="205" y="72" text-anchor="middle" class="arrow">▶</text>
+            <text x="205" y="104" text-anchor="middle">1 frame on</text>
+          </svg>
+          <figcaption>Tap the left or right half of the picture for a frame back or on. Dragging still works too.</figcaption>
+        </figure>
+
+          <h3>How much to show either side of a mark</h3>
+          <div class="tune">
+            <label>before <input id="lead" type="range" min="500" max="4000" step="100" /><span id="lead-value"></span></label>
+            <label>after <input id="tail" type="range" min="200" max="3000" step="100" /><span id="tail-value"></span></label>
+          </div>
+          <h3>How long a hit shows</h3>
+          <div class="tune">
+            <label>before <input id="hit-lead" type="range" min="0" max="300" step="10" /><span id="hit-lead-value"></span></label>
+            <label>after <input id="hit-tail" type="range" min="200" max="2000" step="50" /><span id="hit-tail-value"></span></label>
+          </div>
+        </details>
+
+        <details id="how-to" class="panel">
+        <summary>How to use it</summary>
         <ol>
-          <li>Point it at the fight and press <b>START</b>. Hold the phone the way you want to film <b>before</b> you press it.</li>
+          <li>Point it at the fight and press <b>Start</b>. Hold the phone the way you want to film <b>before</b> you press it.</li>
           <li><b>Tap the picture</b> whenever you see something worth a second look. It keeps filming, and you can mark as often as you like.</li>
-          <li>Press <b>REVIEW</b> when the fight is stopped.</li>
-          <li><b>Drag across the picture</b> to move through the moment. The numbers switch between your marks, and <b>BACK</b> returns to filming.</li>
+          <li>Press <b>Review</b> when the fight is stopped.</li>
+          <li><b>Drag across the picture</b> to move through the moment — or choose <b>Step</b> at the top of this screen (<b>Settings</b> under the picture opens it), and tap the left or right half of the picture to go back or forward one frame. The numbers switch between your marks. <b>Mark</b>, under the picture, is for marking the hits on the mark on screen: <b>tap the picture</b> where each hit landed — choose Red or Blue for each, drag to find the moment, <b>Undo</b> takes the last one back, and <b>Done</b> when you have them all. A dot on a number means that mark has hits, and the saved video shows each hit as a ring. <b>Back</b> keeps this exchange and goes straight back to filming the next.</li>
+          <li>When the bout is over, press <b>End</b>. Every exchange is listed with its marks, and the ones you annotated are already ticked (all of them, if you annotated none). Tick or untick any you like; <b>Review</b> beside one opens it on the review screen, to look at it or mark its hits; <b>Save cut</b> makes one short video of the whole bout, with a quick fade between each moment, plays it to you over and over, and hands it to your phone. It records by playing them through, so it takes as long as they last. <b>Save raw</b> hands over the whole bout instead — every recording, untouched, with its marks and hits written down — to cut by hand or keep.</li>
         </ol>
 
         <h2>Turn the phone before you start</h2>
@@ -469,11 +1069,38 @@
           comes back the wrong way round.
         </p>
 
-        <h2>Leaving a bout loses it</h2>
+        <h2>Ending a bout loses it</h2>
         <p>
-          <b>BACK</b> from review starts a new bout straight away — the marks you
-          were looking at are gone, with no warning. <b>END</b> throws the bout
-          away too, but asks first if there are marks you have not looked at.
+          Nothing is kept once a bout ends — unless it was saved with <b>Save raw</b>:
+          <b>Open saved</b>, at the top of the start screen, opens that zip again, as it
+          was left, to re-cut. On the summary, <b>Back</b> carries on the same
+          bout, and <b>Discard</b> throws all of it away, asking first. Once a
+          video has been saved, <b>New bout</b> starts the next one.
+        </p>
+
+        <h2>Something went wrong?</h2>
+        <p>
+          <b>Report a problem</b>, then say what happened in a sentence. It is the
+          first button on this screen, or opens wherever you are by
+          <b>pressing and holding</b> the version number (start screen), the time on
+          the picture (review) or the title, <b>Cut &amp; save</b> (summary).
+        </p>
+        <p>
+          The app adds what it knows — its version, the phone, what it did in the
+          last two minutes, and the bout's marks and hits, never the footage — and
+          you send it by <b>Share</b>, <b>Copy</b>, or as a <b>GitHub issue</b>.
+          Report as soon as it happens: the app only remembers two minutes.
+        </p>
+        <p>
+          If the problem is in the footage or the hits themselves, <b>Save raw</b>
+          the bout too and send that: it holds everything needed to see it again.
+        </p>
+
+        <h2>More</h2>
+        <p>
+          The full guide — how it works, what to know before an event, and how it
+          is built — is the
+          <a href="https://github.com/MartinFrancu/VRL#readme" target="_blank" rel="noopener">README on GitHub</a>.
         </p>
 
         <h2>Put it on another phone</h2>
@@ -485,19 +1112,22 @@
           runs with no internet at all, like this one does.
         </p>
 
-        <button class="close" id="help-close">Close</button>
-        <button class="debug" id="info">Settings &amp; diagnostics</button>
-      </div>
-    </div>
+        </details>
 
-    <div id="diag" hidden>
-      <button class="close" id="diag-close">Close</button>
-      <h2>how much to show either side of a mark</h2>
-      <div class="tune">
-        <label>before <input id="lead" type="range" min="500" max="4000" step="100" /><span id="lead-value"></span></label>
-        <label>after <input id="tail" type="range" min="200" max="3000" step="100" /><span id="tail-value"></span></label>
+        <!-- For the afternoon something goes wrong, not for the afternoon it works. -->
+        <details id="diagnostics" class="panel">
+          <summary>Diagnostics</summary>
+          <div id="diag-body"></div>
+        </details>
+
+        <!-- Last, and folded: there for whoever wants it. A QR for another phone
+             to scan, and the link itself for this one. -->
+        <details id="beer" class="panel">
+          <summary>Like the app? Buy me a 🍺</summary>
+          <img class="qr" src="beer-qr.svg" alt="QR code for Revolut" width="180" height="180" />
+          <a class="pay" href="https://revolut.me/marting9mh" target="_blank" rel="noopener">Open Revolut</a>
+        </details>
       </div>
-      <div id="diag-body"></div>
     </div>
 
     <script type="module" src="solo.js"></script>
